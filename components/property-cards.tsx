@@ -38,7 +38,11 @@ export function PropertyCard({
   featured?: boolean;
 }) {
   return featured ? (
-    <Link href={`/bostader/${p.id}`} className="property">
+    <Link
+      href={`/bostader/${p.id}`}
+      className="property"
+      data-sale-status={p.upcoming ? "upcoming" : undefined}
+    >
       <PropertyImage property={p} />
       {p.upcoming && (
         <span className="property__bid property__upcoming">
@@ -53,7 +57,7 @@ export function PropertyCard({
           </span>
         </span>
       )}
-      {p.biddingActive && (
+      {!p.upcoming && p.biddingActive && (
         <span className="property__bid">Budgivning pågår</span>
       )}
       <div className="property__content">
@@ -65,7 +69,10 @@ export function PropertyCard({
       </div>
     </Link>
   ) : (
-    <article className="catalog-card">
+    <article
+      className="catalog-card"
+      data-sale-status={p.upcoming ? "upcoming" : undefined}
+    >
       <Link
         href={`/bostader/${p.id}`}
         className="catalog-card__image"
@@ -77,12 +84,12 @@ export function PropertyCard({
             SNART TILL SALU
           </span>
         )}
-        {p.biddingActive && (
+        {!p.upcoming && p.biddingActive && (
           <span className="property__bid catalog-card__bid">
             Budgivning pågår
           </span>
         )}
-        {p.viewings[0] && (
+        {!p.upcoming && p.viewings[0] && (
           <span className="property__label catalog-card__viewing">
             <span className="property__label-label">VISNING</span>
             <span className="property__label-time">

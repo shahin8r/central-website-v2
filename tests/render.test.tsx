@@ -190,3 +190,36 @@ test("overview and fact tooltips have the reference alignment hooks and unique a
   );
   assert.doesNotMatch(missing, /class="detail-info-button"/);
 });
+
+test("upcoming cards activate the reference container styling and show only the upcoming badge", () => {
+  const future = new Date(Date.now() + 86400000).toISOString();
+  const p = property({
+    assignment: { status: { id: "2" } },
+    internetSettings: { bidSetting: "ShowBidding" },
+    bids: [{ id: "B1", amount: 3000000, dateAndTime: future }],
+    viewings: [
+      { id: "V1", startTime: future, endTime: future, showOnInternet: true },
+    ],
+  });
+  for (const featured of [true, false]) {
+    const html = renderToStaticMarkup(
+      <PropertyCard p={toCard(p)} featured={featured} />,
+    );
+    assert.match(
+      html,
+      featured
+        ? /class="property" data-sale-status="upcoming"/
+        : /class="catalog-card" data-sale-status="upcoming"/,
+    );
+    assert.equal([...html.matchAll(/SNART TILL SALU/g)].length, 1);
+    assert.match(
+      html,
+      /class="property__bid (?:catalog-card__bid )?property__upcoming"/,
+    );
+    assert.doesNotMatch(html, /Budgivning pågår|property__label-time/);
+  }
+  const available = renderToStaticMarkup(
+    <PropertyCard p={toCard(property())} />,
+  );
+  assert.doesNotMatch(available, /data-sale-status="upcoming"/);
+});
