@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Header from "@/components/generated/Header";
+import Footer from "@/components/generated/Footer";
+import { SiteBehaviour } from "@/components/site-behaviour";
+import "./globals.css";
+import "./production.css";
+export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.centralfast.se",
+  ),
+  title: {
+    default: "Central Fastighetsförmedling",
+    template: "%s | Central Fastighetsförmedling",
+  },
+  description:
+    "Vi är centrala i din bostadsaffär. Fastighetsmäklare i Göteborg och Varberg.",
+  openGraph: {
+    locale: "sv_SE",
+    type: "website",
+    siteName: "Central Fastighetsförmedling",
+    images: ["/og-image.jpg"],
+  },
+};
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="sv">
+      <head>
+        <link rel="stylesheet" href="/fonts/google-fonts.css" />
+      </head>
+      <body>
+        <a className="skip-link" href="#main-content">
+          Hoppa till innehållet
+        </a>
+        <Header />
+        <div id="main-content">{children}</div>
+        <Footer />
+        <SiteBehaviour />
+      </body>
+    </html>
+  );
+}

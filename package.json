@@ -1,0 +1,36 @@
+{
+  "name": "centralfast-website",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "vitec:check": "node scripts/check-vitec-auth.mjs",
+    "test": "node --import tsx tests/vitec.test.ts",
+    "fonts:vendor": "node scripts/vendor-fonts.mjs",
+    "prebuild": "node scripts/vendor-fonts.mjs",
+    "check:cache": "node scripts/check-static-cache.cjs",
+    "test:build": "CENTRAL_TEST_BUILD=1 NODE_OPTIONS=\"--require ./tests/preload-vitec.cjs\" next build --webpack",
+    "test:browser": "node scripts/check-browser.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5",
+    "tsx": "^4",
+    "playwright": "1.65.1"
+  }
+}
