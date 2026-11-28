@@ -53,3 +53,12 @@ No live Vitec payload could be fetched in the restricted execution environment. 
 ### Viewing access fallback
 
 If the separate Viewing endpoint returns 401 or 403, listing rendering uses the estate response’s public `viewings` (`startTime`, `endTime`, `commentary`, `bookingUrl`). This is the [documented estate Viewing model](https://connect.maklare.vitec.net/Help/ResourceModel?modelName=Common_Viewing), distinct from the booking-slot model. No slots are invented, and participant fields are stripped. On-site booking still requires a fresh successful strict Viewing request; the public Vitec booking URL remains available when supplied and enabled. Other upstream errors continue to fail regeneration to preserve the previous cached page.
+
+### Booking form
+
+The on-site form uses the v604 layout and real Viewing/time-slot IDs. A single
+slot is selected automatically; multiple slots remain selectable. Reminders are
+sent as minutes (0, 30, 60, 120, 180, 240), with 30 selected initially. Vitec
+receives `smsReminder`, `mailConfirmation`, and `smsConfirmation`. The success
+screen appears only after the server accepts the booking and shows the selected
+slot and property. Availability is rechecked on submission without changing ISR.

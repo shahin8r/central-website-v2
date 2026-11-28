@@ -9,7 +9,7 @@ import {
 } from "react";
 import Link from "next/link";
 import type { PublicViewing } from "@/lib/vitec/mappers";
-import { dateTime } from "./property-cards";
+import { viewingDate } from "@/lib/presentation";
 type Kind =
   | "contact"
   | "valuation"
@@ -106,6 +106,8 @@ export function EnquiryForm({
   const [busy, setBusy] = useState(false),
     [done, setDone] = useState(false),
     [error, setError] = useState("");
+  const [slotId, setSlotId] = useState(viewing?.slots[0]?.id || "");
+  const selectedSlot = viewing?.slots.find((slot) => slot.id === slotId);
   const person = kind === "interest" || kind === "viewing";
   const root = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -154,7 +156,7 @@ export function EnquiryForm({
         ref={(element) => {
           root.current = element;
         }}
-        className="sell-inquiry-confirmation"
+        className={`sell-inquiry-confirmation${kind === "viewing" ? " booking-preview-result" : ""}`}
         role="status"
       >
         <div className="sell-inquiry-confirmation__icon" aria-hidden="true">
@@ -165,14 +167,23 @@ export function EnquiryForm({
         </div>
         <h2 tabIndex={-1}>
           {kind === "viewing"
-            ? "Du är bokad på visning."
+            ? "Tack för din bokning!"
             : "Tack för din förfrågan!"}
         </h2>
         <p className="sell-inquiry-confirmation__message">
           {kind === "viewing"
-            ? "Vi ser fram emot att träffa dig."
+            ? "Du är varmt välkommen på visning:"
             : "Vi återkommer till dig så snart som möjligt."}
         </p>
+        {kind === "viewing" && selectedSlot && (
+          <>
+            <div className="booking-preview-details">
+              <span className="booking-preview-details__address">{address}</span>
+              <span className="booking-preview-details__time">{viewingDate(selectedSlot.start)}</span>
+            </div>
+            <p className="booking-preview-welcome">Vi ser fram emot att träffa dig!</p>
+          </>
+        )}
         <button
           className="btn btn-navy sell-inquiry-confirmation__button"
           onClick={onClose || (() => setDone(false))}
@@ -194,7 +205,7 @@ export function EnquiryForm({
         <div className="booking-selected">
           <b>{address}</b>
           <span>
-            {viewing ? dateTime(viewing.start) : "Intresseanmälan för bostaden"}
+            {viewing ? viewingDate(selectedSlot?.start || viewing.start) : "Intresseanmälan för bostaden"}
           </span>
         </div>
       )}
@@ -271,7 +282,7 @@ export function EnquiryForm({
               booking={person}
               inline={inline}
               name={name}
-              label={name === "email" ? "E-post" : "Telefonnummer"}
+              label={name === "email" ? "E-post" : kind === "viewing" ? "Mobilnummer" : "Telefonnummer"}
               type={name === "email" ? "email" : "tel"}
               autoComplete={name === "email" ? "email" : "tel"}
               required
@@ -302,38 +313,42 @@ export function EnquiryForm({
               />
             </div>
           )}
-          {viewing && (
-            <>
+        </FieldsContainer>
+        {viewing && (
+          <>
+            {viewing.slots.length === 1 ? (
+              <input type="hidden" name="timeSlotId" value={slotId} />
+            ) : (
               <div className="booking-field wide">
                 <label htmlFor="timeSlotId">Visningstid *</label>
-                <select name="timeSlotId" id="timeSlotId" required>
-                  {viewing.slots.map((s) => (
-                    <option value={s.id} key={s.id}>
-                      {dateTime(s.start)}
-                    </option>
+                <select name="timeSlotId" id="timeSlotId" required value={slotId} disabled={busy}
+                  onChange={(event) => setSlotId(event.target.value)}>
+                  {viewing.slots.map((slot) => (
+                    <option value={slot.id} key={slot.id}>{viewingDate(slot.start)}</option>
                   ))}
                 </select>
               </div>
-              <div className="booking-field wide">
-                <label htmlFor="reminderTime">Påminnelse via SMS</label>
-                <select name="reminderTime" id="reminderTime">
-                  <option value="0">Ingen påminnelse</option>
-                  <option value="60">1 timme före</option>
-                  <option value="120">2 timmar före</option>
-                  <option value="1440">1 dag före</option>
-                </select>
-              </div>
-            </>
-          )}
-        </FieldsContainer>
+            )}
+            <div className="booking-reminder booking-field">
+              <label className="booking-reminder-label" htmlFor="reminderTime">Önskar du en påminnelse?</label>
+              <select name="reminderTime" id="reminderTime" defaultValue="30">
+                <option value="0">Ingen påminnelse</option>
+                <option value="30">Påminnelse 30 min före visning</option>
+                {[1, 2, 3, 4].map((hours) => (
+                  <option value={hours * 60} key={hours}>Påminnelse {hours}h före visning</option>
+                ))}
+              </select>
+            </div>
+          </>
+        )}
         <p
           className={inline ? "contact-form-privacy" : "booking-privacy-notice"}
         >
-          Genom att skicka bekräftar du att du tagit del av vår{" "}
+          {kind === "viewing" ? <>Genom att klicka på <strong>Boka min tid</strong> bekräftar du att du har tagit del av vår </> : "Genom att skicka bekräftar du att du tagit del av vår "}
           <Link href="/integritetspolicy" target="_blank">
             information om behandling av personuppgifter
           </Link>
-          . Vi använder uppgifterna för att hantera din förfrågan.
+          . Vi använder uppgifterna för att hantera din {kind === "viewing" ? "bokning" : "förfrågan"}.
         </p>
         {error && (
           <p role="alert" className="form-error">
@@ -344,13 +359,13 @@ export function EnquiryForm({
           className={
             person ? "booking-submit" : inline ? "contact-send" : "btn btn-navy"
           }
-          disabled={busy}
+          disabled={busy || (kind === "viewing" && !selectedSlot)}
           type="submit"
         >
           {busy
             ? "Skickar…"
             : kind === "viewing"
-              ? "Boka visning"
+              ? "Boka min tid"
               : kind === "interest"
                 ? "Anmäl intresse"
                 : "Skicka"}{" "}
@@ -410,7 +425,7 @@ function Field({
         autoComplete={autoComplete}
         required={required}
         maxLength={limits[name] || 150}
-        placeholder={label}
+        placeholder={booking ? ({ firstName: "Ditt förnamn", lastName: "Ditt efternamn", phone: "Ditt mobilnummer", email: "din@epost.se" } as Record<string, string>)[name] || label : label}
       />
     </div>
   );

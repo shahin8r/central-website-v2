@@ -21,7 +21,7 @@ export const enquirySchema = z
     viewingId: z.string().max(150).optional(),
     timeSlotId: z.string().max(150).optional(),
     reminderTime: z
-      .union([z.literal(0), z.literal(60), z.literal(120), z.literal(1440)])
+      .union([z.literal(0), z.literal(30), z.literal(60), z.literal(120), z.literal(180), z.literal(240)])
       .default(0),
     token: z.string().min(1).max(4096),
   })

@@ -223,3 +223,22 @@ test("upcoming cards activate the reference container styling and show only the 
   );
   assert.doesNotMatch(available, /data-sale-status="upcoming"/);
 });
+
+test("booking form uses the reference reminder choices and automatically selects a sole Vitec slot", () => {
+  const slot = { id: "S1", start: "2030-11-24T12:00:00Z", end: "2030-11-24T12:30:00Z" };
+  const viewing = { id: "V1", start: slot.start, end: slot.end, slots: [slot], comment: "", bookingUrl: null };
+  const html = renderToStaticMarkup(<EnquiryForm kind="viewing" estateId="E1" address="Testgatan 1" viewing={viewing} />);
+  assert.match(html, /type="hidden" name="timeSlotId" value="S1"/);
+  assert.doesNotMatch(html, /<select[^>]*name="timeSlotId"/);
+  assert.match(html, /value="30" selected=""/);
+  for (const minutes of [0, 30, 60, 120, 180, 240]) assert.match(html, new RegExp(`value="${minutes}"`));
+  assert.doesNotMatch(html, /value="1440"/);
+  assert.match(html, /Boka min tid/);
+  assert.match(html, /booking-reminder booking-field/);
+  assert.match(html, /kl\. 13:00/);
+  const multiple = renderToStaticMarkup(<EnquiryForm kind="viewing" estateId="E1" viewing={{ ...viewing, slots: [slot, { ...slot, id: "S2" }] }} />);
+  assert.match(multiple, /<select[^>]*name="timeSlotId"/);
+  assert.match(multiple, /value="S2"/);
+  const unavailable = renderToStaticMarkup(<EnquiryForm kind="viewing" estateId="E1" viewing={{ ...viewing, slots: [] }} />);
+  assert.match(unavailable, /disabled="" type="submit"/);
+});

@@ -142,7 +142,7 @@ test("booking uses customer, viewing and slot IDs with confirmation options", as
     null,
   );
   assert.match(url, /Viewing\/TEST\/V1\/S1\/Participant$/);
-  assert.equal(body.sMSReminder, true);
+  assert.equal(body.smsReminder, true);
   assert.equal(body.mailConfirmation, true);
   assert.deepEqual(body.options, {
     enableBookingLimitValidation: true,
@@ -797,4 +797,24 @@ test("missing Vitec tooltip notes never produce prototype explanations or empty 
       ),
     ),
   );
+});
+
+test("booking accepts reference reminder intervals and preserves Vitec contact and slot data", async () => {
+  const contact = { firstName: "Anna", lastName: "Test", email: "anna@example.com", phone: "+46701234567" };
+  const input = { ...contact, kind: "viewing", estateId: "E1", viewingId: "V1", timeSlotId: "S1", token: "test" };
+  for (const reminderTime of [0, 30, 60, 120, 180, 240]) {
+    assert.equal(enquirySchema.safeParse({ ...input, reminderTime }).success, true);
+    const client = new VitecClient(config, async (_url, init) => {
+      const body = JSON.parse(init!.body as string);
+      assert.equal(body.reminderTime, reminderTime);
+      assert.equal(body.smsReminder, reminderTime > 0);
+      assert.equal(body.smsConfirmation, true);
+      assert.equal(body.mailConfirmation, true);
+      assert.equal(body.updatePerson.cellPhone, contact.phone);
+      assert.equal(body.updatePerson.email.emailAddress, contact.email);
+      return new Response(null, { status: 204 });
+    });
+    await client.bookViewing("V1", "S1", contact, reminderTime);
+  }
+  for (const reminderTime of [-1, 15, 1440]) assert.equal(enquirySchema.safeParse({ ...input, reminderTime }).success, false);
 });

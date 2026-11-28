@@ -147,9 +147,9 @@ export class VitecClient {
           updatePerson: this.person(contact),
           participated: false,
           reminderTime,
-          sMSReminder: reminderTime > 0,
+          smsReminder: reminderTime > 0,
           mailConfirmation: true,
-          sMSConfirmation: true,
+          smsConfirmation: true,
           returnBookingId: false,
           options: {
             enableBookingLimitValidation: true,
