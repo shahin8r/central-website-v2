@@ -12,6 +12,7 @@ import { factSectionOrder } from "@/lib/vitec/fields";
 import type { Property, PublicViewing } from "@/lib/vitec/mappers";
 import { money, imageUrl } from "@/lib/vitec/mappers";
 import { dateTime } from "./property-cards";
+import { phoneNumber, viewingDate } from "@/lib/presentation";
 import { FactTooltip } from "./fact-tooltip";
 import { Modal } from "./modal";
 import { EnquiryForm } from "./forms";
@@ -250,26 +251,39 @@ export function PropertyDetail({ p }: { p: Property }) {
                     : "Vill du se bostaden?"}
               </h2>
               <div className="detail-viewings" id="detail-viewing-options">
-                {p.viewings.map((v) => (
+                {p.viewings.map((v) => {
+                  const [day, time] = viewingDate(v.start).split(" kl. ");
+                  return (
                   <div className="detail-viewing-option" key={v.id}>
-                    <span>{dateTime(v.start)}</span>
+                    <div>
+                      <strong>
+                        {day}{time && <> <span className="detail-viewing-clock">kl. {time}</span></>}
+                      </strong>
+                    </div>
                     {v.slots.length ? (
                       <button
-                        className="detail-viewing-link"
+                        className="detail-viewing-book"
                         onClick={() => setDialog(v)}
                       >
                         Boka
                       </button>
                     ) : v.bookingUrl ? (
-                      <a href={v.bookingUrl} className="detail-viewing-link">
+                      <a href={v.bookingUrl} className="detail-viewing-book">
                         Boka
                       </a>
                     ) : (
                       <span>{v.comment || "Kontakta mäklaren"}</span>
                     )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
+              {p.viewings.length > 0 && (
+                <p className="detail-contact-desc">
+                  Välj den visning som passar dig bäst, eller lämna en generell
+                  intresseanmälan så återkommer vi med mer information.
+                </p>
+              )}
               {!p.viewings.length && (
                 <p className="detail-contact-desc">
                   {p.missingViewingText ||
@@ -303,7 +317,7 @@ export function PropertyDetail({ p }: { p: Property }) {
                     <strong>{p.broker.name}</strong>
                     {p.broker.phone && (
                       <a href={`tel:${p.broker.phone.replace(/[^+\d]/g, "")}`}>
-                        {p.broker.phone}
+                        {phoneNumber(p.broker.phone)}
                       </a>
                     )}
                     {p.broker.email && (
