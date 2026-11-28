@@ -12,13 +12,19 @@ export function CatalogList({
   const items = available.filter(
     (p) =>
       city === "Alla" ||
-      (city === "Göteborg" ? p.city !== "Varberg" : p.city === "Varberg"),
+      (city === "Göteborg"
+        ? ["1480", "1481"].includes(p.municipalityCode)
+        : p.municipalityCode === "1383"),
   );
   return (
     <section className="catalog-offers" id="catalog-offers">
       <div className="container">
         <div className="catalog-offers__top">
-          <h2 className="section-heading">Aktuella bostäder</h2>
+          <div>
+            <h2 className="serif" id="catalog-offers-heading">
+              Aktuella bostäder
+            </h2>
+          </div>
           <div className="city-filters" aria-label="Välj område">
             {["Alla", "Göteborg", "Varberg"].map((c) => (
               <button

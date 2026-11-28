@@ -41,7 +41,20 @@ export function PropertyCard({
     <Link href={`/bostader/${p.id}`} className="property">
       <PropertyImage property={p} />
       {p.upcoming && (
-        <span className="property__upcoming">SNART TILL SALU</span>
+        <span className="property__bid property__upcoming">
+          SNART TILL SALU
+        </span>
+      )}
+      {!p.upcoming && p.viewings[0] && (
+        <span className="property__label">
+          <span className="property__label-label">Visning</span>
+          <span className="property__label-time">
+            {dateTime(p.viewings[0].start)}
+          </span>
+        </span>
+      )}
+      {p.biddingActive && (
+        <span className="property__bid">Budgivning pågår</span>
       )}
       <div className="property__content">
         <h3 className="property__district">{p.district || p.city}</h3>
@@ -60,14 +73,21 @@ export function PropertyCard({
       >
         <PropertyImage property={p} />
         {p.upcoming && (
-          <span className="property__upcoming">SNART TILL SALU</span>
+          <span className="property__bid catalog-card__bid property__upcoming">
+            SNART TILL SALU
+          </span>
         )}
         {p.biddingActive && (
-          <span className="catalog-card__bid">Budgivning pågår</span>
+          <span className="property__bid catalog-card__bid">
+            Budgivning pågår
+          </span>
         )}
         {p.viewings[0] && (
-          <span className="catalog-card__viewing">
-            VISNING <span>{dateTime(p.viewings[0].start)}</span>
+          <span className="property__label catalog-card__viewing">
+            <span className="property__label-label">VISNING</span>
+            <span className="property__label-time">
+              {dateTime(p.viewings[0].start)}
+            </span>
           </span>
         )}
       </Link>
@@ -146,30 +166,71 @@ export function Sold({
       id={catalog ? "catalog-sold-selection" : "salda-bostader"}
     >
       <div className="container">
-        <div className="sold-homes__head">
-          <h2 className="section-heading">Urval av sålda bostäder</h2>
+        <div className="sold-homes__divider" aria-hidden="true" />
+        <div
+          className={
+            catalog ? "catalog-sold-selection__head" : "sold-homes__head"
+          }
+        >
+          <div className="sold-homes__headings">
+            <h2 className="serif">Urval av sålda bostäder</h2>
+          </div>
         </div>
         <Carousel variant={catalog ? "catalog" : "sold"}>
-          {sold.map((p) => (
-            <article className="sold-home" key={p.id}>
-              <div className="sold-home__media">
-                <PropertyImage property={p} />
-                <span className="sold-home__ribbon">SÅLD</span>
-                <div className="sold-home__content">
-                  <h3 className="sold-home__district">
-                    {p.district || p.city}
-                  </h3>
-                  <p className="sold-home__address">{p.address}</p>
+          {sold.map((p) =>
+            catalog ? (
+              <article
+                className="catalog-card catalog-sold-selection__card"
+                key={p.id}
+              >
+                <div className="catalog-card__image">
+                  <PropertyImage property={p} />
+                  <span className="catalog-card__sold-label">SÅLD</span>
+                </div>
+                <div className="catalog-card__details">
+                  <div className="catalog-card__info">
+                    <h3 className="serif catalog-card__district">
+                      {p.district || p.city}
+                    </h3>
+                    <p className="catalog-card__address">{p.address}</p>
+                  </div>
                   {p.finalPrice !== null && (
-                    <p className="sold-home__price-line">
-                      {money(p.finalPrice)}
-                    </p>
+                    <div className="catalog-card__price">
+                      <span>Slutpris</span>
+                      <strong>{money(p.finalPrice)}</strong>
+                    </div>
                   )}
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ) : (
+              <article className="sold-home" key={p.id}>
+                <div className="sold-home__media">
+                  <PropertyImage property={p} />
+                  <span className="sold-home__ribbon">SÅLD</span>
+                  <div className="sold-home__content">
+                    <h3 className="sold-home__district">
+                      {p.district || p.city}
+                    </h3>
+                    <p className="sold-home__address">{p.address}</p>
+                    {p.finalPrice !== null && (
+                      <p className="sold-home__price-line">
+                        {money(p.finalPrice)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ),
+          )}
         </Carousel>
+        {catalog && (
+          <div className="catalog-after">
+            <span>Personlig förmedling, med omtanke om varje hem.</span>
+            <Link className="simple-link" href="/">
+              Tillbaka till startsidan <span aria-hidden="true">←</span>
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

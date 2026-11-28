@@ -323,12 +323,6 @@ export default function Home({
               role={"img"}
               aria-label={"Nordeas logotyp"}
             >
-              <span
-                className={"bank-partner__logo-fallback"}
-                aria-hidden={"true"}
-              >
-                {"Nordea"}
-              </span>
               <img
                 className={"bank-partner__official-logo"}
                 alt={""}

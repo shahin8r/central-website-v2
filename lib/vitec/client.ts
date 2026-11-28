@@ -56,6 +56,7 @@ export class VitecClient {
         return parsed.data.map((item) => ({
           ...item,
           type: type as EstateType,
+          municipalityCode: countyMunicipalityCode,
         }));
       }),
     );

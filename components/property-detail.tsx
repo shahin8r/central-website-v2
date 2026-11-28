@@ -33,8 +33,10 @@ export function PropertyDetail({ p }: { p: Property }) {
           </Link>
           <div className="detail-titleline">
             <div className="detail-heading">
-              <h1>{p.address}</h1>
-              <p>{[p.district, p.city].filter(Boolean).join(", ")}</p>
+              <h1 id="detail-title">{p.address}</h1>
+              <p id="detail-subtitle">
+                {[p.district, p.city].filter(Boolean).join(", ")}
+              </p>
             </div>
             {!p.sold && (
               <div className="detail-heading-actions">
@@ -42,14 +44,22 @@ export function PropertyDetail({ p }: { p: Property }) {
                   className="detail-heading-action detail-heading-action--interest"
                   onClick={() => setDialog("interest")}
                 >
-                  ◎ <span>Anmäl intresse</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m8 12 2.6 2.6L16.5 9" />
+                  </svg>
+                  <span>Anmäl intresse</span>
                 </button>
                 {p.viewings.length > 0 && (
                   <a
                     className="detail-heading-action detail-heading-action--viewing"
                     href="#detail-viewing-options"
                   >
-                    ▢ <span>Boka visning</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M7.5 3v4M16.5 3v4M3 10h18M7.5 14h2v2h-2zM13.5 14h2v2h-2z" />
+                    </svg>
+                    <span>Boka visning</span>
                   </a>
                 )}
                 {p.biddingActive && (
@@ -97,7 +107,11 @@ export function PropertyDetail({ p }: { p: Property }) {
                   className="detail-gallery-action detail-gallery-action--photos"
                   onClick={() => setGallery({ floor: false, index: 0 })}
                 >
-                  ▧ <span>Visa alla bilder</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="m3 16 5-5 4 4 4-4 5 5" />
+                  </svg>
+                  <span>Visa alla bilder</span>
                 </button>
               )}
               {plans.length > 0 && (
@@ -106,7 +120,16 @@ export function PropertyDetail({ p }: { p: Property }) {
                   aria-label="Visa planritning"
                   onClick={() => setGallery({ floor: true, index: 0 })}
                 >
-                  ▱<span className="detail-gallery-tooltip">Planritning</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    style={{ strokeWidth: 1.4 }}
+                  >
+                    <path d="M3 3H21V21H16M11 21H3V3" />
+                    <path d="M13 3V12M13 12H16M19 12H21M3 12H9V17" />
+                    <path d="M11 21V16M11 16A5 5 0 0 1 16 21" />
+                  </svg>
+                  <span className="detail-gallery-tooltip">Planritning</span>
                 </button>
               )}
             </div>
@@ -157,13 +180,13 @@ export function PropertyDetail({ p }: { p: Property }) {
                 {p.heading && <h2>{p.heading}</h2>}
                 {p.intro && <Copy text={p.intro} />}
                 <div
-                  hidden={!expanded}
+                  hidden={!expanded && !!p.intro}
                   className="detail-story-expanded"
                   id="property-story"
                 >
                   {p.description && <Copy text={p.description} />}
                 </div>
-                {p.description && (
+                {p.description && p.intro && (
                   <button
                     className="detail-story-toggle"
                     aria-expanded={expanded}
@@ -177,7 +200,7 @@ export function PropertyDetail({ p }: { p: Property }) {
             )}
             <div className="detail-info-card">
               <h3>Fakta om bostaden</h3>
-              {p.sections.map((group, i) => (
+              {p.sections.map((group) => (
                 <div key={group.title}>
                   <Accordion title={group.title}>
                     <ul className="detail-inline-list">
@@ -185,40 +208,48 @@ export function PropertyDetail({ p }: { p: Property }) {
                         <li
                           key={f.label}
                           className={
+                            (group.title === "Förening" &&
+                              [
+                                "Gårdsplats",
+                                "Parkering",
+                                "Renoveringar",
+                                "Ekonomi",
+                                "Om föreningen",
+                                "Gemensamma utrymmen",
+                                "Övrigt",
+                              ].includes(f.label)) ||
                             f.value.length > 140
                               ? "association-text-section"
                               : ""
                           }
                         >
                           <span>{f.label}</span>
-                          <span className="preserve-lines">{f.value}</span>
+                          <strong className="preserve-lines">{f.value}</strong>
                         </li>
                       ))}
                     </ul>
                   </Accordion>
-                  {i === 0 &&
-                    (p.roomDescriptions.length > 0 ||
-                      p.interiorDescription) && (
-                      <Accordion title="Rumsbeskrivning">
-                        <div className="detail-room-description">
-                          {p.interiorDescription && (
-                            <Copy text={p.interiorDescription} />
-                          )}
-                          <div className="detail-room-grid">
-                            {p.roomDescriptions.map((r, i) => (
-                              <div className="detail-room-item" key={i}>
-                                <div className="detail-room-text">
-                                  <h4>{r.heading}</h4>
-                                  <Copy text={r.text} />
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </Accordion>
-                    )}
                 </div>
               ))}
+              {(p.roomDescriptions.length > 0 || p.interiorDescription) && (
+                <Accordion title="Rumsbeskrivning">
+                  <div className="detail-room-description">
+                    {p.interiorDescription && (
+                      <Copy text={p.interiorDescription} />
+                    )}
+                    <div className="detail-room-grid">
+                      {p.roomDescriptions.map((r, i) => (
+                        <div className="detail-room-item" key={i}>
+                          <div className="detail-room-text">
+                            <h5>{r.heading}</h5>
+                            <Copy text={r.text} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Accordion>
+              )}
               {p.documents.length > 0 && (
                 <Accordion title="Dokument">
                   <ul className="detail-documents">
@@ -272,24 +303,26 @@ export function PropertyDetail({ p }: { p: Property }) {
                       {money(Math.max(...p.bids.map((b) => b.amount)))}
                     </strong>
                     {p.price !== null && <p>Utgångspris: {money(p.price)}</p>}
-                    <Accordion title="Budhistorik">
-                      {p.bids.map((b) => (
-                        <div className="detail-bid-row" key={b.id}>
-                          <strong className="detail-bid-row-price">
-                            {money(b.amount)}
-                          </strong>
-                          <span className="detail-bid-row-bidder">
-                            {b.alias}
-                          </span>
-                          <time
-                            className="detail-bid-row-timestamp"
-                            dateTime={b.dateAndTime}
-                          >
-                            {dateTime(b.dateAndTime)}
-                          </time>
-                        </div>
-                      ))}
-                    </Accordion>
+                    {p.showBidHistory && (
+                      <Accordion title="Budhistorik">
+                        {p.bids.map((b) => (
+                          <div className="detail-bid-row" key={b.id}>
+                            <strong className="detail-bid-row-price">
+                              {money(b.amount)}
+                            </strong>
+                            <span className="detail-bid-row-bidder">
+                              {b.alias}
+                            </span>
+                            <time
+                              className="detail-bid-row-timestamp"
+                              dateTime={b.dateAndTime}
+                            >
+                              {dateTime(b.dateAndTime)}
+                            </time>
+                          </div>
+                        ))}
+                      </Accordion>
+                    )}
                   </>
                 )}
               </div>
@@ -337,16 +370,26 @@ export function PropertyDetail({ p }: { p: Property }) {
                   className="detail-contact-main"
                   onClick={() => setDialog("interest")}
                 >
-                  Anmäl intresse
+                  <span>Anmäl intresse</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12h15m-6-6 6 6-6 6" />
+                  </svg>
                 </button>
               )}
               {p.broker && (
                 <div className="detail-agent">
                   {p.broker.image && (
-                    <img src={p.broker.image} alt={p.broker.name} />
+                    <div className="detail-agent-mark">
+                      <img
+                        src={p.broker.image}
+                        alt={p.broker.name}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
                   )}
-                  <div>
-                    <h3>{p.broker.name}</h3>
+                  <div className="detail-agent-info">
+                    <strong>{p.broker.name}</strong>
                     {p.broker.phone && (
                       <a href={`tel:${p.broker.phone.replace(/[^+\d]/g, "")}`}>
                         {p.broker.phone}
@@ -365,6 +408,7 @@ export function PropertyDetail({ p }: { p: Property }) {
       {dialog && (
         <Modal
           label={dialog === "interest" ? "Anmäl intresse" : "Boka visning"}
+          variant="booking"
           className="booking-dialog"
           onClose={close}
         >
@@ -487,8 +531,10 @@ function Gallery({
   );
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") move(-1);
-      if (e.key === "ArrowRight") move(1);
+      if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        move(e.key === "ArrowLeft" ? -1 : 1);
+      }
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
@@ -496,11 +542,11 @@ function Gallery({
   return (
     <Modal
       label={floor ? "Planritning" : "Bildgalleri"}
-      className="gallery-dialog"
+      variant={floor ? "floorplan" : "gallery"}
       onClose={onClose}
     >
       <div
-        className="gallery-stage"
+        className={floor ? "detail-floorplan-preview" : "detail-lightbox-stage"}
         onTouchStart={(e) => {
           touch.current = e.touches[0].clientX;
         }}
@@ -512,16 +558,40 @@ function Gallery({
           }
         }}
       >
-        <img src={imageUrl(images[index].id, 2560)} alt={images[index].alt} />
+        <img
+          className={floor ? undefined : "detail-lightbox-image"}
+          src={imageUrl(images[index].id, 2560)}
+          alt={images[index].alt}
+        />
       </div>
-      <div className="gallery-controls">
-        <button onClick={() => move(-1)} aria-label="Föregående bild">
+      <div
+        className={
+          floor
+            ? "gallery-controls floorplan-controls"
+            : "detail-lightbox-bottom"
+        }
+      >
+        <button
+          hidden={images.length < 2}
+          className={
+            floor ? undefined : "detail-lightbox-nav detail-lightbox-prev"
+          }
+          onClick={() => move(-1)}
+          aria-label="Föregående bild"
+        >
           ‹
         </button>
         <span>
           {floor ? "Planritning" : "Bild"} {index + 1} av {images.length}
         </span>
-        <button onClick={() => move(1)} aria-label="Nästa bild">
+        <button
+          hidden={images.length < 2}
+          className={
+            floor ? undefined : "detail-lightbox-nav detail-lightbox-next"
+          }
+          onClick={() => move(1)}
+          aria-label="Nästa bild"
+        >
           ›
         </button>
       </div>

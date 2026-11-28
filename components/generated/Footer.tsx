@@ -6,11 +6,7 @@ export default function Footer() {
     <footer className={"footer"} id={"kontakt"}>
       <div className={"container footer__inner"}>
         <div className={"footer__intro"}>
-          <a
-            aria-label={"Tillbaka till toppen"}
-            className={"logo"}
-            href={"#top"}
-          >
+          <a aria-label={"Tillbaka till toppen"} className={"logo"} href={"/"}>
             <img
               alt={"Central Fastighetsförmedling"}
               src={"/reference/3b3bfb1c1474b96a.png"}

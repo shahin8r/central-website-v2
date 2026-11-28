@@ -482,3 +482,62 @@ test("image proxy rejects errors even with image MIME, and recognizes supported 
   );
   assert.equal(imageContentType(Buffer.from("not an image")), null);
 });
+
+test("public viewing times are chronological and malformed starts cannot crash rendering", () => {
+  const later = new Date(Date.now() + 172800000).toISOString();
+  const earlier = new Date(Date.now() + 86400000).toISOString();
+  const v = {
+    id: "later",
+    startsAt: later,
+    endsAt: later,
+    showOnInternet: true,
+  };
+  assert.deepEqual(
+    publicViewings([
+      v,
+      { ...v, id: "bad", startsAt: "invalid" },
+      { ...v, id: "earlier", startsAt: earlier, endsAt: earlier },
+    ]).map((v) => v.id),
+    ["earlier", "later"],
+  );
+});
+
+test("sold homes never advertise active bidding or bookable viewings", () => {
+  const future = new Date(Date.now() + 86400000).toISOString();
+  const p = mapEstate(
+    ref,
+    estate({
+      assignment: { status: { id: "4" } },
+      internetSettings: { bidSetting: "ShowBiddhistory" },
+      bids: [{ id: "B1", amount: 100, dateAndTime: future }],
+      viewings: [
+        {
+          id: "V1",
+          startTime: future,
+          endTime: future,
+          showOnInternet: true,
+          bookableFromInternet: true,
+          bookingUrl: "https://example.com/book",
+        },
+      ],
+    }),
+  );
+  assert.equal(p.sold, true);
+  assert.equal(p.biddingActive, false);
+  assert.equal(p.showBidHistory, false);
+  assert.deepEqual(p.bids, []);
+  assert.deepEqual(p.viewings, []);
+});
+
+test("municipality is retained independently of the postal town for area filters", async () => {
+  const client = new VitecClient(config, async () =>
+    Response.json([{ houses: [{ id: "H1", status: { id: "3" } }] }]),
+  );
+  const [reference] = await client.listEstates("1383");
+  const p = mapEstate(
+    reference,
+    estate({ baseInformation: { objectAddress: { city: "Träslövsläge" } } }),
+  );
+  assert.equal(p.municipalityCode, "1383");
+  assert.equal(p.city, "Träslövsläge");
+});

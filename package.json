@@ -11,7 +11,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "vitec:check": "node scripts/check-vitec-auth.mjs",
-    "test": "node --import tsx tests/vitec.test.ts",
+    "test": "node --import tsx tests/vitec.test.ts && node --import tsx tests/render.test.tsx",
     "fonts:vendor": "node scripts/vendor-fonts.mjs",
     "prebuild": "node scripts/vendor-fonts.mjs",
     "check:cache": "node scripts/check-static-cache.cjs",

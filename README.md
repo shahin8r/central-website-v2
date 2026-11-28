@@ -60,10 +60,10 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-`TEST_BASE_URL` defaults to `http://localhost:3000`; `CHROME_PATH` can select an installed Chrome executable. The script checks routes, mobile overflow, dialogs, guide steps and gallery interactions, and writes desktop/tablet/mobile screenshots under ignored `test-results/`. It intercepts enquiry submissions so no real leads are created.
+`TEST_BASE_URL` defaults to `http://localhost:3000`; `CHROME_PATH` can select an installed Chrome executable. The script checks routes, duplicate IDs, mobile overflow, carousel resizing, dialogs, a mocked form submission, guide steps and gallery interactions. It writes desktop/tablet/mobile screenshots under ignored `test-results/`. It intercepts enquiry submissions so no real leads are created. Set `REFERENCE_HTML_PATH` to the original v604 HTML file to also capture reference screenshots for side-by-side comparison. Those captures are a visual aid, not an automated pixel-parity assertion.
 
 ### Verification performed here
 
-Type checking, API contract/data tests, and a full fixture production build passed. The prerender manifest confirms static editorial pages and 120-second ISR for the homepage, catalogue and generated listing pages, with on-demand listing generation enabled.
+Type checking, API contract/data tests, server-rendered UI regression tests, and a full fixture production build passed. The review also checked generated pages for missing local assets, duplicate IDs, and broken same-page anchor links. The prerender manifest confirms static editorial pages and 120-second ISR for the homepage, catalogue and generated listing pages, with on-demand listing generation enabled.
 
 The live build compiled and type-checked, then stopped because this execution environment could not resolve `connect.maklare.vitec.net`. Live API permission/data validation and real-media checks remain outstanding. Chrome launch and local listening sockets are also restricted here, so screenshot parity, browser interactions, and request-level cache regeneration/failure recovery have not been verified. Run the checks above in an unrestricted local environment before deployment.

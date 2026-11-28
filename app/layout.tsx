@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="sv">
+    <html lang="sv" data-scroll-behavior="smooth">
       <head>
         <link rel="stylesheet" href="/fonts/google-fonts.css" />
       </head>

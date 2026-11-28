@@ -102,7 +102,13 @@ export function publicViewings(
   now = Date.now(),
 ): PublicViewing[] {
   return viewings
-    .filter((v) => v.showOnInternet === true && Date.parse(v.endsAt) > now)
+    .filter(
+      (v) =>
+        v.showOnInternet === true &&
+        Number.isFinite(Date.parse(v.startsAt)) &&
+        Date.parse(v.endsAt) > now,
+    )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
     .map((v) => ({
       id: v.id,
       start: v.startsAt,
@@ -119,10 +125,12 @@ export function publicViewings(
           ? (v.timeSlots ?? [])
               .filter(
                 (s) =>
+                  Number.isFinite(Date.parse(s.startsAt)) &&
                   Date.parse(s.endsAt) > now &&
                   (!v.participantPerTimeSlot ||
                     (s.participants?.length ?? 0) < v.participantPerTimeSlot),
               )
+              .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
               .map((s) => ({ id: s.id, start: s.startsAt, end: s.endsAt }))
           : [],
     }));
@@ -257,6 +265,7 @@ export function mapEstate(
     address,
     district,
     city,
+    municipalityCode: ref.municipalityCode || "",
     status,
     sold,
     upcoming,
@@ -286,34 +295,39 @@ export function mapEstate(
       .filter((r) => r.text)
       .map((r) => ({ heading: r.heading || "", text: r.text || "" })),
     interiorDescription: estate.interior?.generealDescription || "",
-    bids: visibleBids(estate),
+    bids: sold ? [] : visibleBids(estate),
+    showBidHistory:
+      !sold && estate.internetSettings?.bidSetting === "ShowBiddhistory",
     biddingActive:
-      (estate.internetSettings?.bidSetting === "ShowBidding" &&
+      !sold &&
+      ((estate.internetSettings?.bidSetting === "ShowBidding" &&
         (ref.bidding === true ||
           (estate.bids ?? []).some((b) => !b.cancelled))) ||
-      visibleBids(estate).length > 0,
-    viewings: publicViewings(
-      viewings ??
-        (estate.viewings ?? []).flatMap((v) =>
-          v.startTime && v.endTime
-            ? [
-                {
-                  id: v.id,
-                  startsAt: v.startTime,
-                  endsAt: v.endTime,
-                  showOnInternet: v.showOnInternet,
-                  bookableFromInternet: v.bookableFromInternet,
-                  bookingUrl: v.bookingUrl,
-                  commentary: v.commentary,
-                  timeSlots: [],
-                },
-              ]
-            : [],
+        visibleBids(estate).length > 0),
+    viewings: sold
+      ? []
+      : publicViewings(
+          viewings ??
+            (estate.viewings ?? []).flatMap((v) =>
+              v.startTime && v.endTime
+                ? [
+                    {
+                      id: v.id,
+                      startsAt: v.startTime,
+                      endsAt: v.endTime,
+                      showOnInternet: v.showOnInternet,
+                      bookableFromInternet: v.bookableFromInternet,
+                      bookingUrl: v.bookingUrl,
+                      commentary: v.commentary,
+                      timeSlots: [],
+                    },
+                  ]
+                : [],
+            ),
+        ).slice(
+          0,
+          estate.viewingSettings?.showOneViewingTimeOnInternet ? 1 : undefined,
         ),
-    ).slice(
-      0,
-      estate.viewingSettings?.showOneViewingTimeOnInternet ? 1 : undefined,
-    ),
     missingViewingText:
       estate.viewingSettings?.missingViewingTimeDescription || "",
     broker: broker
@@ -362,6 +376,7 @@ export type PropertyCardData = Pick<
   | "address"
   | "district"
   | "city"
+  | "municipalityCode"
   | "sold"
   | "upcoming"
   | "price"
@@ -378,6 +393,7 @@ export function toCard(p: Property): PropertyCardData {
     address: p.address,
     district: p.district,
     city: p.city,
+    municipalityCode: p.municipalityCode,
     sold: p.sold,
     upcoming: p.upcoming,
     price: p.price,

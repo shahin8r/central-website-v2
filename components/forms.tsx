@@ -1,5 +1,12 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import type { PublicViewing } from "@/lib/vitec/mappers";
 import { dateTime } from "./property-cards";
@@ -31,30 +38,55 @@ let captchaPromise: Promise<Recaptcha> | null = null;
 async function captcha() {
   const key = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
   if (!key) throw new Error("Verifieringen är tillfälligt otillgänglig.");
-  if (!captchaPromise)
-    captchaPromise = new Promise((resolve, reject) => {
-      if (window.grecaptcha) {
-        window.grecaptcha.ready(() => resolve(window.grecaptcha!));
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(key)}`;
-      script.async = true;
-      script.onload = () =>
-        window.grecaptcha?.ready(() => resolve(window.grecaptcha!));
-      script.onerror = () => {
-        captchaPromise = null;
-        script.remove();
+  if (!captchaPromise) {
+    const pending = new Promise<Recaptcha>((resolve, reject) => {
+      let script: HTMLScriptElement | undefined;
+      const timeout = setTimeout(fail, 12000);
+      function fail() {
+        clearTimeout(timeout);
+        script?.remove();
         reject(
           new Error(
             "Verifieringen kunde inte laddas. Kontrollera din anslutning.",
           ),
         );
+      }
+      const ready = () => {
+        if (!window.grecaptcha) return fail();
+        window.grecaptcha.ready(() => {
+          clearTimeout(timeout);
+          resolve(window.grecaptcha!);
+        });
       };
+      if (window.grecaptcha) return ready();
+      script = document.createElement("script");
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(key)}`;
+      script.async = true;
+      script.onload = ready;
+      script.onerror = fail;
       document.head.appendChild(script);
     });
+    captchaPromise = pending.catch((error) => {
+      captchaPromise = null;
+      throw error;
+    });
+  }
   const api = await captchaPromise;
-  return api.execute(key, { action: "enquiry" });
+  let timeout: ReturnType<typeof setTimeout>;
+  try {
+    return await Promise.race([
+      api.execute(key, { action: "enquiry" }),
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(
+          () =>
+            reject(new Error("Verifieringen tog för lång tid. Försök igen.")),
+          12000,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout!);
+  }
 }
 export function EnquiryForm({
   kind,
@@ -75,6 +107,17 @@ export function EnquiryForm({
     [done, setDone] = useState(false),
     [error, setError] = useState("");
   const person = kind === "interest" || kind === "viewing";
+  const root = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const shell = root.current?.closest(".dialog,.booking-modal");
+    if (!done || !shell) return;
+    const classes = person
+      ? ["booking-preview-complete"]
+      : ["sell-inquiry-complete", `${kind}-confirmation`];
+    shell.classList.add(...classes);
+    root.current?.querySelector<HTMLElement>("h2")?.focus();
+    return () => shell.classList.remove(...classes);
+  }, [done, kind, person]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -107,134 +150,216 @@ export function EnquiryForm({
   }
   if (done)
     return (
-      <div className="sell-inquiry-confirmation" role="status">
-        <div className="sell-inquiry-confirmation__icon">✓</div>
-        <h2>
+      <div
+        ref={(element) => {
+          root.current = element;
+        }}
+        className="sell-inquiry-confirmation"
+        role="status"
+      >
+        <div className="sell-inquiry-confirmation__icon" aria-hidden="true">
+          <svg viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="31" />
+            <path d="m23 36 9 9 18-19" />
+          </svg>
+        </div>
+        <h2 tabIndex={-1}>
           {kind === "viewing"
             ? "Du är bokad på visning."
             : "Tack för din förfrågan!"}
         </h2>
-        <p>
+        <p className="sell-inquiry-confirmation__message">
           {kind === "viewing"
             ? "Vi ser fram emot att träffa dig."
             : "Vi återkommer till dig så snart som möjligt."}
         </p>
         <button
-          className="btn btn-navy"
+          className="btn btn-navy sell-inquiry-confirmation__button"
           onClick={onClose || (() => setDone(false))}
         >
-          Stäng
+          {inline ? "Skicka ett nytt meddelande" : "Stäng"}
         </button>
       </div>
     );
+  const FieldsContainer = person || inline ? "div" : Fragment;
   return (
-    <form
-      id={inline ? "contact-page-form" : undefined}
-      onSubmit={submit}
-      className={inline ? "contact-form" : ""}
+    <div
+      ref={(element) => {
+        root.current = element;
+      }}
+      className={person ? "booking-form-stage" : undefined}
     >
-      <h2>{titles[kind]}</h2>
-      {address && <p>{address}</p>}
-      {viewing && <p>{dateTime(viewing.start)}</p>}
-      <div className={person ? "booking-fields" : ""}>
-        {person ? (
-          <>
-            <Field
-              name="firstName"
-              label="Förnamn"
-              autoComplete="given-name"
-              required
-            />
-            <Field
-              name="lastName"
-              label="Efternamn"
-              autoComplete="family-name"
-              required
-            />
-          </>
-        ) : (
-          <Field name="name" label="Namn" autoComplete="name" required />
-        )}
-        <Field
-          name="phone"
-          label="Telefonnummer"
-          type="tel"
-          autoComplete="tel"
-          required
-        />
-        <Field
-          name="email"
-          label="E-post"
-          type="email"
-          autoComplete="email"
-          required
-        />
-        {["valuation", "sell"].includes(kind) && (
-          <>
-            <Field
-              name="address"
-              label="Bostadens adress"
-              autoComplete="street-address"
-            />
-            <Field name="zip" label="Postnummer" autoComplete="postal-code" />
-          </>
-        )}
-        {!person && (
-          <div className="field">
-            <label htmlFor={`${kind}-message`}>
-              Meddelande{["contact", "underhand"].includes(kind) ? " *" : ""}
-            </label>
-            <textarea
-              id={`${kind}-message`}
-              name="message"
-              rows={4}
-              maxLength={4000}
-              required={["contact", "underhand"].includes(kind)}
-              placeholder="Berätta gärna hur vi kan hjälpa dig."
-            />
-          </div>
-        )}
-        {viewing && (
-          <>
-            <div className="field">
-              <label htmlFor="timeSlotId">Visningstid *</label>
-              <select name="timeSlotId" id="timeSlotId" required>
-                {viewing.slots.map((s) => (
-                  <option value={s.id} key={s.id}>
-                    {dateTime(s.start)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="reminderTime">Påminnelse via SMS</label>
-              <select name="reminderTime" id="reminderTime">
-                <option value="0">Ingen påminnelse</option>
-                <option value="60">1 timme före</option>
-                <option value="120">2 timmar före</option>
-                <option value="1440">1 dag före</option>
-              </select>
-            </div>
-          </>
-        )}
-      </div>
-      <p className="booking-privacy-notice">
-        Genom att skicka bekräftar du att du tagit del av vår{" "}
-        <Link href="/integritetspolicy" target="_blank">
-          information om behandling av personuppgifter
-        </Link>
-        . Vi använder uppgifterna för att hantera din förfrågan.
-      </p>
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
+      {!inline && <h2>{titles[kind]}</h2>}
+      {person && (
+        <div className="booking-selected">
+          <b>{address}</b>
+          <span>
+            {viewing ? dateTime(viewing.start) : "Intresseanmälan för bostaden"}
+          </span>
+        </div>
+      )}
+      {kind === "valuation" && (
+        <p id="valuation-description">
+          Fyll i dina uppgifter så kontaktar vi dig för att boka in en värdering
+          av din bostad.
         </p>
       )}
-      <button className="btn btn-navy" disabled={busy} type="submit">
-        {busy ? "Skickar…" : kind === "viewing" ? "Boka visning" : "Skicka"}{" "}
-        <span aria-hidden="true">→</span>
-      </button>
-    </form>
+      {kind === "underhand" && (
+        <p id="underhand-description">
+          Berätta kort vad du söker eller om du funderar på en diskret
+          försäljning. Vi hjälper dig vidare.
+        </p>
+      )}
+      {kind === "sell" && (
+        <p id="sell-inquiry-description">
+          Fyll i dina uppgifter så kontaktar vi dig för att gå igenom dina
+          önskemål inför en försäljning.
+        </p>
+      )}
+      <form
+        id={
+          inline
+            ? "contact-page-form"
+            : person
+              ? kind === "viewing"
+                ? "v198-booking-form"
+                : "v202-interest-form"
+              : kind === "sell"
+                ? "sell-inquiry-form"
+                : `${kind}-form`
+        }
+        onSubmit={submit}
+        className={inline ? "contact-form" : ""}
+      >
+        <FieldsContainer
+          {...(person || inline
+            ? { className: person ? "booking-fields" : "contact-form-fields" }
+            : {})}
+        >
+          {person ? (
+            <>
+              <Field
+                booking
+                name="firstName"
+                label="Förnamn"
+                autoComplete="given-name"
+                required
+              />
+              <Field
+                booking
+                name="lastName"
+                label="Efternamn"
+                autoComplete="family-name"
+                required
+              />
+            </>
+          ) : (
+            <Field
+              inline={inline}
+              name="name"
+              label="Namn"
+              autoComplete="name"
+              required
+            />
+          )}
+          {(["valuation", "sell"].includes(kind)
+            ? ["email", "phone"]
+            : ["phone", "email"]
+          ).map((name) => (
+            <Field
+              key={name}
+              booking={person}
+              inline={inline}
+              name={name}
+              label={name === "email" ? "E-post" : "Telefonnummer"}
+              type={name === "email" ? "email" : "tel"}
+              autoComplete={name === "email" ? "email" : "tel"}
+              required
+            />
+          ))}
+          {["valuation", "sell"].includes(kind) && (
+            <>
+              <Field
+                name="address"
+                label="Bostadens adress"
+                autoComplete="street-address"
+              />
+              <Field name="zip" label="Postnummer" autoComplete="postal-code" />
+            </>
+          )}
+          {!person && (
+            <div className={inline ? "contact-form-field full" : "field"}>
+              <label htmlFor={`${kind}-message`}>
+                Meddelande{["contact", "underhand"].includes(kind) ? " *" : ""}
+              </label>
+              <textarea
+                id={`${kind}-message`}
+                name="message"
+                rows={4}
+                maxLength={4000}
+                required={["contact", "underhand"].includes(kind)}
+                placeholder="Berätta gärna hur vi kan hjälpa dig."
+              />
+            </div>
+          )}
+          {viewing && (
+            <>
+              <div className="booking-field wide">
+                <label htmlFor="timeSlotId">Visningstid *</label>
+                <select name="timeSlotId" id="timeSlotId" required>
+                  {viewing.slots.map((s) => (
+                    <option value={s.id} key={s.id}>
+                      {dateTime(s.start)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="booking-field wide">
+                <label htmlFor="reminderTime">Påminnelse via SMS</label>
+                <select name="reminderTime" id="reminderTime">
+                  <option value="0">Ingen påminnelse</option>
+                  <option value="60">1 timme före</option>
+                  <option value="120">2 timmar före</option>
+                  <option value="1440">1 dag före</option>
+                </select>
+              </div>
+            </>
+          )}
+        </FieldsContainer>
+        <p
+          className={inline ? "contact-form-privacy" : "booking-privacy-notice"}
+        >
+          Genom att skicka bekräftar du att du tagit del av vår{" "}
+          <Link href="/integritetspolicy" target="_blank">
+            information om behandling av personuppgifter
+          </Link>
+          . Vi använder uppgifterna för att hantera din förfrågan.
+        </p>
+        {error && (
+          <p role="alert" className="form-error">
+            {error}
+          </p>
+        )}
+        <button
+          className={
+            person ? "booking-submit" : inline ? "contact-send" : "btn btn-navy"
+          }
+          disabled={busy}
+          type="submit"
+        >
+          {busy
+            ? "Skickar…"
+            : kind === "viewing"
+              ? "Boka visning"
+              : kind === "interest"
+                ? "Anmäl intresse"
+                : "Skicka"}{" "}
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 12h16m-7-7 7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+    </div>
   );
 }
 function Field({
@@ -243,26 +368,48 @@ function Field({
   type = "text",
   autoComplete,
   required = false,
+  booking = false,
+  inline = false,
 }: {
   name: string;
   label: string;
   type?: string;
   autoComplete?: string;
   required?: boolean;
+  booking?: boolean;
+  inline?: boolean;
 }) {
+  const id = useId();
+  const limits: Record<string, number> = {
+    name: 100,
+    firstName: 80,
+    lastName: 80,
+    phone: 35,
+    email: 150,
+    address: 200,
+    zip: 15,
+  };
   return (
-    <div className="field">
-      <label htmlFor={`field-${name}`}>
+    <div
+      className={
+        booking
+          ? `booking-field${["phone", "email"].includes(name) ? " wide" : ""}`
+          : inline
+            ? `contact-form-field${name === "email" ? " full" : ""}`
+            : "field"
+      }
+    >
+      <label htmlFor={id}>
         {label}
         {required ? " *" : ""}
       </label>
       <input
-        id={`field-${name}`}
+        id={id}
         name={name}
         type={type}
         autoComplete={autoComplete}
         required={required}
-        maxLength={name === "phone" ? 35 : 150}
+        maxLength={limits[name] || 150}
         placeholder={label}
       />
     </div>

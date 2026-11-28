@@ -1,6 +1,7 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { setupReferenceMotion } from "./reference-motion";
 import { Modal } from "./modal";
 import { EnquiryForm } from "./forms";
 type Kind = "valuation" | "sell" | "underhand";
@@ -9,6 +10,7 @@ export function SiteBehaviour() {
   const [modal, setModal] = useState<Kind | null>(null);
   const [cookies, setCookies] = useState(false);
   const close = useCallback(() => setModal(null), []);
+  useEffect(() => setupReferenceMotion(), [pathname]);
   useEffect(() => {
     try {
       setCookies(
@@ -50,8 +52,18 @@ export function SiteBehaviour() {
       const notice = document.getElementById("central-cookie-notice");
       const buttons = document.querySelector<HTMLElement>(".hero__actions");
       const hero = document.querySelector(".hero");
+      if (notice && (!buttons || !hero)) {
+        notice.classList.remove("central-cookie-notice--hero-aligned");
+        notice.style.removeProperty("--central-cookie-mobile-width");
+        notice.style.removeProperty("--central-cookie-mobile-center");
+      }
       if (notice && buttons && hero) {
         const rect = buttons.getBoundingClientRect();
+        const actionButtons = buttons.querySelectorAll<HTMLElement>(".btn");
+        const first = actionButtons[0]?.getBoundingClientRect() ?? rect;
+        const last =
+          actionButtons[actionButtons.length - 1]?.getBoundingClientRect() ??
+          rect;
         const visible =
           innerWidth > 820 &&
           hero.getBoundingClientRect().bottom > 0 &&
@@ -60,16 +72,20 @@ export function SiteBehaviour() {
         if (visible) {
           notice.style.setProperty(
             "--central-cookie-desktop-left",
-            `${rect.left - 2}px`,
+            `${first.left - 2}px`,
           );
           notice.style.setProperty(
             "--central-cookie-desktop-top",
-            `${rect.bottom + 16}px`,
+            `${first.bottom + 16}px`,
           );
           notice.style.setProperty(
             "--central-cookie-desktop-width",
-            `${rect.width + 2}px`,
+            `${last.right - first.left + 2}px`,
           );
+        }
+        if (innerWidth > 620) {
+          notice.style.removeProperty("--central-cookie-mobile-width");
+          notice.style.removeProperty("--central-cookie-mobile-center");
         }
         if (innerWidth <= 620) {
           notice.style.setProperty(
@@ -86,6 +102,22 @@ export function SiteBehaviour() {
       header?.style.setProperty("--nav-progress", String(1 - (1 - ratio) ** 3));
       header?.classList.toggle("is-scrolled", ratio >= 1);
     };
+    const alignFooter = () => {
+      const footer = document.querySelector<HTMLElement>(
+        ".footer__inner > .footer__contact",
+      );
+      const guideLink = document.querySelector<HTMLElement>(
+        '.desktop-nav a[href="/bostadsguiden"]',
+      );
+      if (footer && guideLink) {
+        footer.style.transform = "none";
+        if (innerWidth > 820)
+          footer.style.transform = `translateX(${Math.round((guideLink.getBoundingClientRect().left - footer.getBoundingClientRect().left) * 2) / 2}px)`;
+      }
+    };
+    alignFooter();
+    document.fonts?.addEventListener("loadingdone", alignFooter);
+    window.addEventListener("resize", alignFooter);
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -102,8 +134,16 @@ export function SiteBehaviour() {
     const closeNav = () => {
       nav?.classList.remove("open");
       toggle?.setAttribute("aria-expanded", "false");
+      toggle?.setAttribute("aria-label", "Öppna meny");
     };
     closeNav();
+    const navKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && nav?.classList.contains("open")) {
+        closeNav();
+        (toggle as HTMLElement)?.focus();
+      }
+    };
+    document.addEventListener("keydown", navKey);
     const observer = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -213,9 +253,12 @@ export function SiteBehaviour() {
     }
     document.addEventListener("click", click);
     return () => {
+      window.removeEventListener("resize", alignFooter);
+      document.fonts?.removeEventListener("loadingdone", alignFooter);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       document.removeEventListener("click", click);
+      document.removeEventListener("keydown", navKey);
       observer.disconnect();
     };
   }, [pathname, cookies]);
@@ -262,8 +305,33 @@ export function SiteBehaviour() {
 }
 function QuickWidget({ onSelect }: { onSelect: (kind: Kind) => void }) {
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    root.current
+      ?.querySelector<HTMLButtonElement>(".quick-panel__close")
+      ?.focus();
+    const click = (e: MouseEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener("click", click);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("click", click);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
   return (
-    <div className="quick-widget" id="quick-widget">
+    <div className="quick-widget" id="quick-widget" ref={root}>
       <div
         className="quick-panel"
         id="quick-panel"
@@ -275,7 +343,10 @@ function QuickWidget({ onSelect }: { onSelect: (kind: Kind) => void }) {
           <button
             className="quick-panel__close"
             aria-label="Stäng kontaktmenyn"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setOpen(false);
+              toggle.current?.focus();
+            }}
           >
             ×
           </button>
@@ -316,12 +387,17 @@ function QuickWidget({ onSelect }: { onSelect: (kind: Kind) => void }) {
         className="quick-toggle"
         id="quick-toggle"
         aria-controls="quick-panel"
-        aria-label="Öppna Centrals kontaktmeny"
+        ref={toggle}
+        aria-label={
+          open ? "Stäng Centrals kontaktmeny" : "Öppna Centrals kontaktmeny"
+        }
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span aria-hidden="true">c</span>
-        <span className="quick-toggle__badge" aria-hidden="true" />
+        <span aria-hidden="true">C</span>
+        <span className="quick-toggle__badge" aria-hidden="true">
+          1
+        </span>
       </button>
     </div>
   );

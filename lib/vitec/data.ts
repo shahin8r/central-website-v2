@@ -15,7 +15,7 @@ export const getReferences = cache(
       ["1480", "1481", "1383"].map((code) => vitec().listEstates(code)),
     );
     return [...new Map(lists.flat().map((item) => [item.id, item])).values()];
-  }, "vitec-estate-references"),
+  }, "vitec-estate-references-v2"),
 );
 const getRawEstate = cached(
   async (id: string, type: EstateType) => vitec().estate(id, type),

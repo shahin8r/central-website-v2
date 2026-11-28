@@ -192,4 +192,7 @@ export const estateTypes = {
   premises: "GetPremises",
 } as const;
 export type EstateType = keyof typeof estateTypes;
-export type EstateReference = EstateBasic & { type: EstateType };
+export type EstateReference = EstateBasic & {
+  type: EstateType;
+  municipalityCode?: string;
+};

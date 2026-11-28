@@ -17,7 +17,11 @@ export function GuideProvider({ children }: { children: ReactNode }) {
         buyer,
         set: (m, i) => {
           (m === "seller" ? setSeller : setBuyer)(i);
-          if (matchMedia("(max-width:620px)").matches)
+          if (
+            matchMedia(
+              "(max-width:620px), (orientation:landscape) and (min-width:621px) and (max-width:1020px) and (max-height:500px)",
+            ).matches
+          )
             requestAnimationFrame(() =>
               document
                 .querySelector(`#guide-${m} .guide-stage-panel`)

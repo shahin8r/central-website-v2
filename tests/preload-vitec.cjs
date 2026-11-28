@@ -7,6 +7,7 @@ const properties=[1,2,3,4,5,6].map(i=>({id:`TEST-ESTATE-${i}`,status:{id:i>3?'4'
 globalThis.fetch=async(input,init)=>{
  const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url);
  if(url.hostname!=='connect.maklare.vitec.net')return original(input,init);
+ if(url.pathname==='/Image/GetImage')return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64'),{headers:{'content-type':'application/octet-stream'}});
  if(url.pathname==='/Estate/GetEstateList'){const body=JSON.parse(init.body);return Response.json([{housingCooperativeses:body.countyMunicipalityCode==='1480'?properties:[]}])}
  if(url.pathname==='/Estate/GetHousingCooperative'){
   const id=url.searchParams.get('estateId'),ref=properties.find(p=>p.id===id);if(!ref)return new Response(null,{status:404});
