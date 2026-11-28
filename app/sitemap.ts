@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/seo";
 import { getProperties } from "@/lib/vitec/data";
 export const revalidate = 120;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://www.centralfast.se";
+  const base = siteUrl;
   return [
     ...[
       "",
@@ -15,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/maklare/arber-ismajli",
     ].map((path) => ({ url: base + path })),
     ...(await getProperties()).map((p) => ({
-      url: `${base}/bostader/${p.id}`,
+      url: `${base}/bostader/${encodeURIComponent(p.id)}`,
     })),
   ];
 }

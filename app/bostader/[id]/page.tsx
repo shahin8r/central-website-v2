@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getProperty, getProperties } from "@/lib/vitec/data";
 import { PropertyDetail } from "@/components/property-detail";
@@ -15,16 +16,13 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const p = await getProperty(id);
-  if (!p) return { title: "Bostaden hittades inte" };
-  return {
-    title: p.address,
-    description: p.intro || p.heading || `${p.address}, ${p.district}`,
-    alternates: { canonical: `/bostader/${p.id}` },
-    openGraph: {
-      title: p.address,
-      images: p.photos[0] ? [p.photos[0].src] : ["/og-image.jpg"],
-    },
-  };
+  if (!p) notFound();
+  return pageMetadata(
+    [p.address, p.district].filter(Boolean).join(", "),
+    (p.intro || p.heading || `${p.address}, ${p.district}`).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 160),
+    `/bostader/${encodeURIComponent(p.id)}`,
+    p.photos[0]?.src,
+  );
 }
 export default async function Page({
   params,

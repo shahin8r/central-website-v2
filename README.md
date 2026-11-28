@@ -67,3 +67,11 @@ npm run test:browser
 Type checking, API contract/data tests, server-rendered UI regression tests, and a full fixture production build passed. The review also checked generated pages for missing local assets, duplicate IDs, and broken same-page anchor links. The prerender manifest confirms static editorial pages and 120-second ISR for the homepage, catalogue and generated listing pages, with on-demand listing generation enabled.
 
 The live build compiled and type-checked, then stopped because this execution environment could not resolve `connect.maklare.vitec.net`. Live API permission/data validation and real-media checks remain outstanding. Chrome launch and local listening sockets are also restricted here, so screenshot parity, browser interactions, and request-level cache regeneration/failure recovery have not been verified. Run the checks above in an unrestricted local environment before deployment.
+
+## SEO and launch
+
+Indexing is disabled by `robots: { index: false, follow: false }` in `app/layout.tsx`, inherited by every page. Crawling remains allowed so search engines can read the noindex instruction. At launch, remove that line and rebuild/deploy.
+
+Page titles, descriptions, canonical URLs, Swedish Open Graph metadata, Twitter cards, property-specific sharing images, RealEstateAgent structured data and the sitemap are prepared. Set `NEXT_PUBLIC_SITE_URL` to the final production origin, redirect alternate domains to it in hosting, and review old-site redirects before launch. After deployment, verify metadata and structured data, register the domain in Google Search Console and submit `/sitemap.xml`.
+
+Repository changes take effect only after deployment. Existing indexed URLs need recrawling to pick up noindex; current search-index status has not been verified.

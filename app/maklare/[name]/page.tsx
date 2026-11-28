@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/forms";
 const brokers = {
@@ -18,10 +19,13 @@ export async function generateMetadata({
   params: Promise<{ name: string }>;
 }) {
   const { name } = await params;
-  return {
-    title: brokers[name as keyof typeof brokers]?.name || "Mäklare",
-    alternates: { canonical: `/maklare/${name}` },
-  };
+  const broker = brokers[name as keyof typeof brokers];
+  if (!broker) notFound();
+  return pageMetadata(
+    broker.name,
+    `Kontakta ${broker.name}, fastighetsmäklare på Central Fastighetsförmedling, för hjälp med försäljning, bostadsvärdering och frågor om bostadsmarknaden.`,
+    `/maklare/${name}`, broker.image,
+  );
 }
 export default async function Page({
   params,

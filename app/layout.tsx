@@ -1,3 +1,4 @@
+import { organizationSchema, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Header from "@/components/generated/Header";
 import Footer from "@/components/generated/Footer";
@@ -5,9 +6,8 @@ import { SiteBehaviour } from "@/components/site-behaviour";
 import "./globals.css";
 import "./production.css";
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.centralfast.se",
-  ),
+  metadataBase: new URL(siteUrl),
+  robots: { index: false, follow: false },
   title: {
     default: "Central Fastighetsförmedling",
     template: "%s | Central Fastighetsförmedling",
@@ -32,6 +32,9 @@ export default function RootLayout({
         <link rel="stylesheet" href="/fonts/google-fonts.css" />
       </head>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c"),
+        }} />
         <a className="skip-link" href="#main-content">
           Hoppa till innehållet
         </a>
