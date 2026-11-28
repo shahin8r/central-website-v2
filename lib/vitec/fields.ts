@@ -1,17 +1,27 @@
-/** Explicit public-field allowlist. Never render arbitrary API keys: raw estates contain private data. */
+/** Public-field allowlist in the v604 reference's section and item order.
+ * Additional API fields follow the reference rows within their own group.
+ * Missing values are filtered without reordering remaining fields.
+ */
 export type FieldSpec = readonly [label: string, path: string, unit?: string];
+export const factSectionOrder = [
+  "Lägenhet",
+  "Bostaden",
+  "Rumsbeskrivning",
+  "Ekonomi",
+  "Byggnad",
+  "Förening",
+  "Dokument",
+  "Boendekalkyl",
+  "Utemiljö och kommunikation",
+  "Länkar och media",
+] as const;
 export const factGroups: { title: string; fields: FieldSpec[] }[] = [
   {
     title: "Lägenhet",
     fields: [
       ["Månadsavgift", "baseInformation.monthlyFee", "kr/mån"],
-      ["Avgiftsinformation", "baseInformation.commentary"],
       ["Boarea", "baseInformation.livingSpace", "kvm"],
-      ["Biarea", "baseInformation.otherSpace", "kvm"],
-      ["Areakälla", "baseInformation.areaSource"],
-      ["Areauppgift", "baseInformation.areaSourceComment"],
       ["Antal rum", "interior.numberOfRooms", "rum"],
-      ["Sovrum", "interior.numberOfBedroom"],
       ["Lägenhetsnummer", "baseInformation.apartmentNumberRegistration"],
       ["Lägenhetsnummer förening", "baseInformation.apartmentNumber"],
       [
@@ -24,19 +34,24 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
         "participationAndRepairFund.participationInAssociation",
         "%",
       ],
-      ["Andelstal, kommentar", "participationAndRepairFund.shareComment"],
       [
         "Indirekt nettoskuldsättning",
         "participationAndRepairFund.indirectNetDebt",
         "kr",
       ],
+      ["Bostadstyp", "baseInformation.propertyType"],
+      ["Upplåtelseform", "baseInformation.tenure"],
+      ["Avgiftsinformation", "baseInformation.commentary"],
+      ["Biarea", "baseInformation.otherSpace", "kvm"],
+      ["Areakälla", "baseInformation.areaSource"],
+      ["Areauppgift", "baseInformation.areaSourceComment"],
+      ["Sovrum", "interior.numberOfBedroom"],
+      ["Andelstal, kommentar", "participationAndRepairFund.shareComment"],
       [
         "Nettoskuldsättning, kommentar",
         "participationAndRepairFund.indirectNetDebtComment",
       ],
       ["Reparationsfond", "participationAndRepairFund.repairFund", "kr"],
-      ["Bostadstyp", "baseInformation.propertyType"],
-      ["Upplåtelseform", "baseInformation.tenure"],
       ["Tillträde", "date.possibleAccessDate"],
       ["Övrigt", "baseInformation.other"],
     ],
@@ -45,10 +60,11 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
     title: "Ekonomi",
     fields: [
       ["Total driftkostnad", "operation.sum", "kr/år"],
-      ["Uppvärmning", "operation.heating", "kr/år"],
       ["Elkostnad", "operation.electricity", "kr/år"],
       ["Vatten/avlopp", "operation.waterAndDrain", "kr/år"],
       ["Försäkring", "operation.insurance", "kr/år"],
+      ["Pantsatt", "predge.pawned"],
+      ["Uppvärmning", "operation.heating", "kr/år"],
       ["Renhållning", "operation.sanitation", "kr/år"],
       ["Sotning", "operation.chimneySweeping", "kr/år"],
       ["Samfällighet", "operation.roadCommunity", "kr/år"],
@@ -58,17 +74,24 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
       ["Antal personer i hushållet", "operation.personsInTheHousehold"],
       ["Kommentar", "operation.commentary"],
       ["Elförbrukning", "electricity.powerConsumptionKWH", "kWh/år"],
-      ["Pantsatt", "predge.pawned"],
     ],
   },
   {
     title: "Byggnad",
     fields: [
-      ["Fastighetsbeteckning", "building.propertyUnitDesignation"],
       ["Byggnadstyp", "building.buildingType"],
       ["Byggår", "building.buildingYear"],
-      ["Byggår, kommentar", "building.commentaryForBuildingYear"],
       ["Uppvärmning", "building.heating"],
+      ["Ventilation", "ventilation.type"],
+      ["Energideklaration", "energyDeclaration.completed"],
+      [
+        "Energiprestanda",
+        "energyDeclaration.energyConsumption",
+        "kWh/m² och år",
+      ],
+      ["Energiklass", "energyDeclaration.energyClass"],
+      ["Fastighetsbeteckning", "building.propertyUnitDesignation"],
+      ["Byggår, kommentar", "building.commentaryForBuildingYear"],
       ["Fönster", "building.windows"],
       ["Renoveringar", "building.renovations"],
       ["Övrigt om byggnaden", "building.otherAboutTheBuildning"],
@@ -78,21 +101,13 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
       ["Våning, kommentar", "floorAndElevator.floorCommentary"],
       ["Hiss", "floorAndElevator.elevator"],
       ["Hiss, beskrivning", "floorAndElevator.descriptionOfElevator"],
-      ["Ventilation", "ventilation.type"],
       ["Ventilationskontroll", "ventilation.inspection"],
-      ["Energideklaration", "energyDeclaration.completed"],
       ["Energideklaration, datum", "energyDeclaration.energyDeclarationDate"],
-      [
-        "Energiprestanda",
-        "energyDeclaration.energyConsumption",
-        "kWh/m² och år",
-      ],
       [
         "Primärenergital",
         "energyDeclaration.primaryEnergyNumber",
         "kWh/m² och år",
       ],
-      ["Energiklass", "energyDeclaration.energyClass"],
     ],
   },
   {
@@ -114,26 +129,38 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
 export const associationFields: FieldSpec[] = [
   ["Namn", "name"],
   ["Organisationsnummer", "corporateNumber"],
-  ["Organisationsform", "organizationalForm"],
   ["Antal lägenheter", "numberOfApartments"],
-  ["Antal hyreslägenheter", "numberOfRentalApartments"],
-  ["Antal lokaler", "numberOfPremises"],
   ["Äkta förening", "genuineAssociation"],
   ["Äger marken", "economy.theAssociationOwnTheGround"],
   ["Tillåter delat ägande", "economy.allowsSharedOwnershipInfo"],
   ["Tillåter juridisk person som köpare", "economy.allowLegalPersonAsBuyer"],
   ["Pantsättningsavgift", "economy.pledgeFee", "kr"],
   ["Överlåtelseavgift", "economy.transferFee", "kr"],
-  ["Överlåtelseavgiften betalas av", "economy.transferFeePaidBy"],
   ["Om föreningen", "descriptions.generalAboutAssociation"],
   ["Ekonomi", "economy.finances"],
-  ["Avgiftsinformation", "economy.monthlyFeeInformation"],
-  ["Andrahandsuthyrning", "economy.sublettingPolicy"],
   ["Renoveringar", "descriptions.renovations"],
   ["Gemensamma utrymmen", "descriptions.sharedSpaces"],
   ["Parkering", "descriptions.parking"],
   ["Gårdsplats", "descriptions.courtyard"],
+  ["Övrigt", "descriptions.other"],
+  ["Organisationsform", "organizationalForm"],
+  ["Antal hyreslägenheter", "numberOfRentalApartments"],
+  ["Antal lokaler", "numberOfPremises"],
+  ["Överlåtelseavgiften betalas av", "economy.transferFeePaidBy"],
+  ["Avgiftsinformation", "economy.monthlyFeeInformation"],
+  ["Andrahandsuthyrning", "economy.sublettingPolicy"],
   ["TV och bredband", "descriptions.tvAndBroadband"],
   ["Försäkring", "descriptions.insurance"],
-  ["Övrigt", "descriptions.other"],
 ];
+
+/** Tooltip copy comes only from the estate's public Vitec fields. */
+export const factTooltipPaths: Record<string, readonly string[]> = {
+  "baseInformation.monthlyFee": ["baseInformation.commentary"],
+  "baseInformation.livingSpace": [
+    "baseInformation.areaSource",
+    "baseInformation.areaSourceComment",
+  ],
+  "participationAndRepairFund.indirectNetDebt": [
+    "participationAndRepairFund.indirectNetDebtComment",
+  ],
+};

@@ -99,3 +99,94 @@ test("Nordea logo has a single visible source rather than overlapping fallback l
   assert.match(html, /src="\/nordea_logo.svg"/);
   assert.doesNotMatch(html, /bank-partner__logo-fallback/);
 });
+
+test("facts follow the HTML section order, with rooms second even when other data is present", () => {
+  const p = property({
+    baseInformation: { monthlyFee: 4000 },
+    interior: { rooms: [{ heading: "Kök", text: "Room text" }] },
+    operation: { electricity: 150, waterAndDrain: 0, insurance: null },
+    building: { buildingYear: 2000 },
+    association: { name: "Association" },
+    advertiseOn: {
+      homepage: true,
+      documents: [{ id: "D1", name: "Document" }],
+    },
+    surrounding: { generalAboutArea: "Area text" },
+  });
+  const html = renderToStaticMarkup(<PropertyDetail p={p} />);
+  const titles = [
+    ...html.matchAll(/class="detail-room"><button[^>]*><span>([^<]+)<\/span>/g),
+  ].map((m) => m[1]);
+  assert.deepEqual(titles, [
+    "Lägenhet",
+    "Rumsbeskrivning",
+    "Ekonomi",
+    "Byggnad",
+    "Förening",
+    "Dokument",
+    "Boendekalkyl",
+    "Utemiljö och kommunikation",
+  ]);
+  assert.match(html, /150 kr\/år/);
+  assert.doesNotMatch(html, /<span>Vatten\/avlopp<\/span>/);
+  assert.doesNotMatch(html, /<span>Försäkring<\/span>/);
+  assert.ok(
+    html.indexOf("Driftkostnaden fördelas") <
+      html.indexOf("<span>Elkostnad</span>"),
+  );
+});
+
+test("null and zero economic data render neither an empty section nor zero annual costs", () => {
+  const html = renderToStaticMarkup(
+    <PropertyDetail
+      p={property({
+        operation: {
+          sum: 0,
+          electricity: null,
+          waterAndDrain: 0,
+          insurance: 0,
+        },
+      })}
+    />,
+  );
+  assert.doesNotMatch(html, /<span>Ekonomi<\/span>/);
+  assert.doesNotMatch(html, /0 kr\/år/);
+  assert.doesNotMatch(html, /Driftkostnaden fördelas/);
+});
+
+test("overview and fact tooltips have the reference alignment hooks and unique accessible targets", () => {
+  const p = property({
+    baseInformation: {
+      monthlyFee: 5277,
+      livingSpace: 53,
+      commentary: "API fee note",
+      areaSource: "API area source",
+    },
+    participationAndRepairFund: {
+      indirectNetDebt: 300000,
+      indirectNetDebtComment: "API debt note",
+    },
+  });
+  const html = renderToStaticMarkup(<PropertyDetail p={p} />);
+  assert.match(html, /class="detail-fact detail-fact--has-info"/);
+  assert.equal([...html.matchAll(/role="tooltip"/g)].length, 4);
+  const targets = [
+    ...html.matchAll(/class="detail-info-button"[^>]*aria-controls="([^"]+)"/g),
+  ].map((m) => m[1]);
+  assert.equal(targets.length, 4);
+  assert.equal(new Set(targets).size, 4);
+  for (const id of targets)
+    assert.ok(
+      html.includes(
+        `id="${id}" class="detail-info-popup" role="tooltip" hidden=""`,
+      ),
+    );
+  for (const note of ["API fee note", "API area source", "API debt note"])
+    assert.ok(html.includes(note));
+  const missing = renderToStaticMarkup(
+    <PropertyDetail
+      p={property({ baseInformation: { monthlyFee: 5277, livingSpace: 53 } })}
+    />,
+  );
+  assert.doesNotMatch(missing, /class="detail-info-button"/);
+});

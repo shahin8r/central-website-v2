@@ -232,11 +232,11 @@ test("new property fields and association overrides come from the API", () => {
   assert.equal(p.description, "");
   assert.deepEqual(p.documents, []);
 });
-test("missing optional data is omitted; zero values are retained", () => {
+test("missing optional data and zero-valued facts are omitted", () => {
   const p = mapEstate(ref, estate({ operation: { electricity: 0 } }));
   assert.equal(
     p.sections.find((g) => g.title === "Ekonomi")?.fields[0].value,
-    "0 kr/år",
+    undefined,
   );
   assert.equal(p.broker, null);
 });
@@ -540,4 +540,261 @@ test("municipality is retained independently of the postal town for area filters
   );
   assert.equal(p.municipalityCode, "1383");
   assert.equal(p.city, "Träslövsläge");
+});
+
+test("null and zero facts disappear while explicit false remains meaningful", () => {
+  const p = mapEstate(
+    ref,
+    estate({
+      operation: {
+        sum: null,
+        heating: null,
+        electricity: 0,
+        insurance: null,
+        commentary: "   ",
+      },
+      building: { buildingType: null, buildingYear: null },
+      energyDeclaration: null,
+      floorAndElevator: null,
+      predge: { pawned: false },
+    }),
+  );
+  assert.deepEqual(p.sections.find((g) => g.title === "Ekonomi")?.fields, [
+    { label: "Pantsatt", value: "Nej" },
+  ]);
+  assert.ok(!p.sections.some((g) => g.title === "Byggnad"));
+  assert.equal(p.floor, null);
+  assert.equal(p.year, null);
+  const empty = mapEstate(
+    ref,
+    estate({ operation: { sum: null, electricity: null, insurance: null } }),
+  );
+  assert.ok(!empty.sections.some((g) => g.title === "Ekonomi"));
+});
+
+test("an explicit null detail price never falls back to a zero list price", () => {
+  for (const price of [null, { startingPrice: null }]) {
+    assert.equal(
+      mapEstate({ ...ref, price: 0 }, estate({ price })).price,
+      null,
+    );
+  }
+  assert.equal(
+    mapEstate({ ...ref, price: 100 }, estate({ price: { startingPrice: 0 } }))
+      .price,
+    null,
+  );
+});
+
+test("fact rows retain the reference order after missing values are filtered", () => {
+  const p = mapEstate(
+    ref,
+    estate({
+      baseInformation: {
+        monthlyFee: 100,
+        livingSpace: 50,
+        commentary: "Fee note",
+        apartmentNumberRegistration: "123",
+        tenure: "Bostadsratt",
+      },
+      operation: { sum: 500, electricity: 200, heating: 100, insurance: 200 },
+      predge: { pawned: true },
+      building: {
+        buildingType: "House",
+        buildingYear: 2000,
+        heating: "Heating",
+        windows: "Windows",
+      },
+      ventilation: { type: "F" },
+      energyDeclaration: {
+        completed: "Yes",
+        energyConsumption: 60,
+        energyClass: "C",
+      },
+    }),
+    null,
+    {
+      name: "Association",
+      corporateNumber: "1",
+      organizationalForm: "TenantOwnedAssociation",
+      numberOfApartments: 10,
+      economy: {
+        theAssociationOwnTheGround: true,
+        monthlyFeeInformation: "Note",
+      },
+      descriptions: {
+        generalAboutAssociation: "General",
+        renovations: "Renovations",
+        courtyard: "Courtyard",
+      },
+    },
+  );
+  assert.deepEqual(
+    p.sections.find((g) => g.title === "Lägenhet")?.fields.map((f) => f.label),
+    [
+      "Månadsavgift",
+      "Boarea",
+      "Antal rum",
+      "Lägenhetsnummer",
+      "Upplåtelseform",
+    ],
+  );
+  assert.deepEqual(
+    p.sections.find((g) => g.title === "Ekonomi")?.fields.map((f) => f.label),
+    [
+      "Total driftkostnad",
+      "Elkostnad",
+      "Försäkring",
+      "Pantsatt",
+      "Uppvärmning",
+    ],
+  );
+  assert.deepEqual(
+    p.sections.find((g) => g.title === "Byggnad")?.fields.map((f) => f.label),
+    [
+      "Byggnadstyp",
+      "Byggår",
+      "Uppvärmning",
+      "Ventilation",
+      "Energideklaration",
+      "Energiprestanda",
+      "Energiklass",
+      "Fönster",
+    ],
+  );
+  assert.deepEqual(
+    p.sections.find((g) => g.title === "Förening")?.fields.map((f) => f.label),
+    [
+      "Namn",
+      "Organisationsnummer",
+      "Antal lägenheter",
+      "Äger marken",
+      "Om föreningen",
+      "Renoveringar",
+      "Gårdsplats",
+      "Organisationsform",
+      "Avgiftsinformation",
+    ],
+  );
+});
+
+test("zero facts are hidden across groups and overview without hiding meaningful false values", () => {
+  const p = mapEstate(
+    ref,
+    estate({
+      baseInformation: { monthlyFee: 0, livingSpace: 0, otherSpace: 0 },
+      interior: { numberOfRooms: 0 },
+      operation: { sum: 0, electricity: 0, waterAndDrain: 0 },
+      building: { buildingYear: "0" },
+      floorAndElevator: { floor: 0, totalNumberOfFloors: 0, elevator: false },
+      participationAndRepairFund: {
+        repairFund: 0,
+        participationInAssociation: 0,
+      },
+      price: { startingPrice: 0, finalPrice: 0 },
+    }),
+    null,
+    {
+      numberOfApartments: 0,
+      genuineAssociation: false,
+      economy: { pledgeFee: 0 },
+    },
+  );
+  assert.equal(p.fee, null);
+  assert.equal(p.area, null);
+  assert.equal(p.rooms, null);
+  assert.equal(p.price, null);
+  assert.equal(p.finalPrice, null);
+  assert.equal(p.floor, null);
+  assert.equal(p.year, null);
+  assert.equal(p.elevator, "Nej");
+  assert.deepEqual(
+    p.sections.map((g) => [g.title, g.fields]),
+    [
+      ["Byggnad", [{ label: "Hiss", value: "Nej" }]],
+      ["Förening", [{ label: "Äkta förening", value: "Nej" }]],
+    ],
+  );
+});
+
+test("reference fact tooltips use only Vitec notes and do not duplicate the same note as a row", () => {
+  const p = mapEstate(
+    ref,
+    estate({
+      baseInformation: {
+        monthlyFee: 5277,
+        livingSpace: 53,
+        commentary: "Värme ingår enligt API.",
+        areaSource: "Föreningens information",
+        areaSourceComment: "Uppmätt enligt API.",
+      },
+      participationAndRepairFund: {
+        indirectNetDebt: 300000,
+        indirectNetDebtComment:
+          "Beräkning från föreningens årsredovisning enligt API.",
+      },
+    }),
+  );
+  const rows = p.sections.find((g) => g.title === "Lägenhet")!.fields;
+  assert.equal(p.feeComment, "Värme ingår enligt API.");
+  assert.equal(
+    rows.find((f) => f.label === "Månadsavgift")?.info,
+    p.feeComment,
+  );
+  assert.equal(
+    rows.find((f) => f.label === "Boarea")?.info,
+    "Areakälla: Föreningens information\n\nUppmätt enligt API.",
+  );
+  assert.equal(
+    rows.find((f) => f.label === "Indirekt nettoskuldsättning")?.info,
+    "Beräkning från föreningens årsredovisning enligt API.",
+  );
+  for (const label of [
+    "Avgiftsinformation",
+    "Areakälla",
+    "Areauppgift",
+    "Nettoskuldsättning, kommentar",
+  ])
+    assert.ok(!rows.some((f) => f.label === label));
+});
+
+test("missing Vitec tooltip notes never produce prototype explanations or empty icons", () => {
+  const p = mapEstate(
+    ref,
+    estate({
+      baseInformation: {
+        monthlyFee: 5277,
+        livingSpace: 53,
+        commentary: null,
+        areaSource: null,
+        areaSourceComment: "   ",
+      },
+      participationAndRepairFund: {
+        indirectNetDebt: 300000,
+        indirectNetDebtComment: null,
+      },
+    }),
+  );
+  assert.equal(p.feeComment, "");
+  assert.ok(
+    p.sections.every((g) => g.fields.every((f) => f.info === undefined)),
+  );
+  const missingValue = mapEstate(
+    ref,
+    estate({
+      baseInformation: {
+        monthlyFee: null,
+        commentary: "API note with no published fee",
+      },
+    }),
+  );
+  assert.ok(
+    missingValue.sections.some((g) =>
+      g.fields.some(
+        (f) =>
+          f.label === "Avgiftsinformation" &&
+          f.value === "API note with no published fee",
+      ),
+    ),
+  );
 });

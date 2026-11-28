@@ -166,6 +166,37 @@ try {
         .getAttribute("aria-expanded"),
       "true",
     );
+    const info = page
+      .locator(".detail-inline-list .detail-info-button")
+      .first();
+    if (await info.count()) {
+      await info.click();
+      const tooltipId = await info.getAttribute("aria-controls");
+      const tooltip = page.locator(`[id="${tooltipId}"]`);
+      assert.equal(
+        await tooltip.isVisible(),
+        true,
+        "Fact tooltip must open on tap",
+      );
+      const box = await tooltip.boundingBox();
+      assert.ok(
+        box.x >= 0 && box.x + box.width <= page.viewportSize().width,
+        "Tooltip must stay within the viewport",
+      );
+      await page.keyboard.press("Escape");
+      assert.equal(
+        await tooltip.isVisible(),
+        false,
+        "Escape must close tooltip",
+      );
+      await info.click();
+      await page.locator("h1").click();
+      assert.equal(
+        await tooltip.isVisible(),
+        false,
+        "Outside click must close tooltip",
+      );
+    }
     if (await page.locator(".detail-photo-cell").count()) {
       await page.locator(".detail-photo-cell").first().click();
       await page.locator("#detail-lightbox").waitFor();

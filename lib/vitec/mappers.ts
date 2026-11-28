@@ -1,4 +1,10 @@
-import { associationFields, factGroups, type FieldSpec } from "./fields";
+import {
+  associationFields,
+  factGroups,
+  type FieldSpec,
+  factSectionOrder,
+  factTooltipPaths,
+} from "./fields";
 import {
   documentSchema,
   type Estate,
@@ -22,7 +28,9 @@ export function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 export function numeric(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
+  return typeof value === "number" && Number.isFinite(value) && value !== 0
+    ? value
+    : null;
 }
 export const money = (value: number) =>
   new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 }).format(value) +
@@ -56,8 +64,11 @@ export function fieldValue(value: unknown, unit?: string): string | null {
   if (
     value === null ||
     value === undefined ||
-    value === "" ||
-    value === "Undetermined"
+    value === 0 ||
+    (typeof value === "string" && /^[+-]?0+(?:[.,]0+)?$/.test(value.trim())) ||
+    (typeof value === "string" &&
+      ["", "null", "undefined", "Undetermined"].includes(value.trim())) ||
+    (typeof value === "number" && !Number.isFinite(value))
   )
     return null;
   if (
@@ -82,12 +93,37 @@ export function fieldValue(value: unknown, unit?: string): string | null {
           : null;
   return result === null ? null : result + (unit ? " " + unit : "");
 }
-export type Fact = { label: string; value: string };
+export type Fact = { label: string; value: string; info?: string };
+function tooltipText(data: unknown, paths: readonly string[]): string {
+  return [
+    ...new Set(
+      paths
+        .map((path) => text(valueAt(data, path)))
+        .filter((value) => fieldValue(value) !== null),
+    ),
+  ].join("\n\n");
+}
 function fields(data: unknown, specs: FieldSpec[]): Fact[] {
-  return specs.flatMap(([label, path, unit]) => {
+  const tooltipSources = new Set<string>();
+  const result = specs.flatMap(([label, path, unit]) => {
     const value = fieldValue(valueAt(data, path), unit);
-    return value === null ? [] : [{ label, value }];
+    if (value === null) return [];
+    const paths = factTooltipPaths[path] ?? [];
+    const note = tooltipText(data, paths);
+    const info =
+      note &&
+      path === "baseInformation.livingSpace" &&
+      !/^Areakälla\s*:/i.test(note)
+        ? `Areakälla: ${note}`
+        : note;
+    if (info) paths.forEach((path) => tooltipSources.add(path));
+    return [{ path, fact: { label, value, ...(info ? { info } : {}) } }];
   });
+  // Notes shown in a tooltip shouldn't be repeated as separate rows. If the
+  // parent value is missing, retain its available note as a standalone fact.
+  return result
+    .filter((row) => !tooltipSources.has(row.path))
+    .map((row) => row.fact);
 }
 export type PublicViewing = {
   id: string;
@@ -241,6 +277,11 @@ export function mapEstate(
   const associationData = mergeAssociation(estate, association);
   const af = fields(associationData, associationFields);
   if (af.length) sections.push({ title: "Förening", fields: af });
+  sections.sort(
+    (a, b) =>
+      factSectionOrder.indexOf(a.title as (typeof factSectionOrder)[number]) -
+      factSectionOrder.indexOf(b.title as (typeof factSectionOrder)[number]),
+  );
   const documents = [
     ...(estate.advertiseOn.documents ?? []),
     ...(Array.isArray(associationData.documents)
@@ -269,7 +310,10 @@ export function mapEstate(
     status,
     sold,
     upcoming,
-    price: hidePrice ? null : numeric(estate.price?.startingPrice ?? ref.price),
+    price:
+      hidePrice || estate.price === null || estate.price?.startingPrice === null
+        ? null
+        : numeric(estate.price?.startingPrice ?? ref.price),
     finalPrice: hidePrice ? null : numeric(estate.price?.finalPrice),
     rooms: numeric(estate.interior?.numberOfRooms),
     area: numeric(estate.baseInformation.livingSpace),
@@ -278,7 +322,10 @@ export function mapEstate(
     floors: fieldValue(estate.floorAndElevator?.totalNumberOfFloors),
     elevator: fieldValue(estate.floorAndElevator?.elevator),
     year: fieldValue(estate.building?.buildingYear),
-    feeComment: text(estate.baseInformation.commentary),
+    feeComment: tooltipText(
+      estate,
+      factTooltipPaths["baseInformation.monthlyFee"],
+    ),
     photos,
     sections,
     documents: [...new Map(documents.map((d) => [d.id, d])).values()],

@@ -1,5 +1,6 @@
 "use client";
 import {
+  Fragment,
   useState,
   useCallback,
   useEffect,
@@ -7,9 +8,11 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { factSectionOrder } from "@/lib/vitec/fields";
 import type { Property, PublicViewing } from "@/lib/vitec/mappers";
 import { money, imageUrl } from "@/lib/vitec/mappers";
 import { dateTime } from "./property-cards";
+import { FactTooltip } from "./fact-tooltip";
 import { Modal } from "./modal";
 import { EnquiryForm } from "./forms";
 export function PropertyDetail({ p }: { p: Property }) {
@@ -198,99 +201,7 @@ export function PropertyDetail({ p }: { p: Property }) {
                 )}
               </div>
             )}
-            <div className="detail-info-card">
-              <h3>Fakta om bostaden</h3>
-              {p.sections.map((group) => (
-                <div key={group.title}>
-                  <Accordion title={group.title}>
-                    <ul className="detail-inline-list">
-                      {group.fields.map((f) => (
-                        <li
-                          key={f.label}
-                          className={
-                            (group.title === "Förening" &&
-                              [
-                                "Gårdsplats",
-                                "Parkering",
-                                "Renoveringar",
-                                "Ekonomi",
-                                "Om föreningen",
-                                "Gemensamma utrymmen",
-                                "Övrigt",
-                              ].includes(f.label)) ||
-                            f.value.length > 140
-                              ? "association-text-section"
-                              : ""
-                          }
-                        >
-                          <span>{f.label}</span>
-                          <strong className="preserve-lines">{f.value}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                  </Accordion>
-                </div>
-              ))}
-              {(p.roomDescriptions.length > 0 || p.interiorDescription) && (
-                <Accordion title="Rumsbeskrivning">
-                  <div className="detail-room-description">
-                    {p.interiorDescription && (
-                      <Copy text={p.interiorDescription} />
-                    )}
-                    <div className="detail-room-grid">
-                      {p.roomDescriptions.map((r, i) => (
-                        <div className="detail-room-item" key={i}>
-                          <div className="detail-room-text">
-                            <h5>{r.heading}</h5>
-                            <Copy text={r.text} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </Accordion>
-              )}
-              {p.documents.length > 0 && (
-                <Accordion title="Dokument">
-                  <ul className="detail-documents">
-                    {p.documents.map((d) => (
-                      <li key={d.id}>
-                        <a href={d.href}>{d.name} ↓</a>
-                      </li>
-                    ))}
-                  </ul>
-                </Accordion>
-              )}
-              <Accordion title="Boendekalkyl">
-                <p>
-                  Kontakta mäklaren om du behöver hjälp att ta fram en
-                  boendekalkyl.
-                </p>
-                <p>
-                  När du köper din bostad genom Central Fastighetsförmedling kan
-                  du ansöka om bolån hos vår banksamarbetspartner{" "}
-                  <a
-                    href="https://www.nordea.se/privat/produkter/bolan/lanelofte.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Nordea
-                  </a>
-                  .
-                </p>
-              </Accordion>
-              {p.links.length > 0 && (
-                <Accordion title="Länkar och media">
-                  {p.links.map((l) => (
-                    <p key={l.url}>
-                      <a href={l.url} target="_blank" rel="noopener noreferrer">
-                        {l.label} ↗
-                      </a>
-                    </p>
-                  ))}
-                </Accordion>
-              )}
-            </div>
+            <PropertyFacts p={p} />
           </div>
           <div className="detail-side-column">
             {p.biddingActive && (
@@ -432,6 +343,144 @@ export function PropertyDetail({ p }: { p: Property }) {
     </main>
   );
 }
+function PropertyFacts({ p }: { p: Property }) {
+  const nodes = new Map<string, ReactNode>();
+  for (const group of p.sections) {
+    nodes.set(
+      group.title,
+      <Accordion title={group.title}>
+        <ul className="detail-inline-list">
+          {group.fields.map((f) => (
+            <Fragment key={f.label}>
+              {group.title === "Ekonomi" &&
+                f ===
+                  group.fields.find(
+                    (item) =>
+                      item.label !== "Total driftkostnad" &&
+                      item.value.endsWith(" kr/år"),
+                  ) && (
+                  <li>
+                    <span>Driftkostnaden fördelas enligt följande</span>
+                  </li>
+                )}
+              <li
+                className={
+                  (group.title === "Förening" &&
+                    [
+                      "Gårdsplats",
+                      "Parkering",
+                      "Renoveringar",
+                      "Ekonomi",
+                      "Om föreningen",
+                      "Gemensamma utrymmen",
+                      "Övrigt",
+                    ].includes(f.label)) ||
+                  f.value.length > 140
+                    ? "association-text-section"
+                    : ""
+                }
+              >
+                {f.info ? (
+                  <FactTooltip label={f.label} text={f.info}>
+                    {f.label}
+                  </FactTooltip>
+                ) : (
+                  <span>{f.label}</span>
+                )}
+                <strong className="preserve-lines">{f.value}</strong>
+              </li>
+            </Fragment>
+          ))}
+        </ul>
+      </Accordion>,
+    );
+  }
+  nodes.set(
+    "Rumsbeskrivning",
+    <>
+      {(p.roomDescriptions.length > 0 || p.interiorDescription) && (
+        <Accordion title="Rumsbeskrivning">
+          <div className="detail-room-description">
+            {p.interiorDescription && <Copy text={p.interiorDescription} />}
+            <div className="detail-room-grid">
+              {p.roomDescriptions.map((r, i) => (
+                <div className="detail-room-item" key={i}>
+                  <div className="detail-room-text">
+                    <h5>{r.heading}</h5>
+                    <Copy text={r.text} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Accordion>
+      )}
+    </>,
+  );
+  nodes.set(
+    "Dokument",
+    <>
+      {p.documents.length > 0 && (
+        <Accordion title="Dokument">
+          <ul className="detail-documents">
+            {p.documents.map((d) => (
+              <li key={d.id}>
+                <a href={d.href}>{d.name} ↓</a>
+              </li>
+            ))}
+          </ul>
+        </Accordion>
+      )}
+    </>,
+  );
+  nodes.set(
+    "Boendekalkyl",
+    <>
+      <Accordion title="Boendekalkyl">
+        <p>
+          Kontakta mäklaren om du behöver hjälp att ta fram en boendekalkyl.
+        </p>
+        <p>
+          När du köper din bostad genom Central Fastighetsförmedling kan du
+          ansöka om bolån hos vår banksamarbetspartner{" "}
+          <a
+            href="https://www.nordea.se/privat/produkter/bolan/lanelofte.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Nordea
+          </a>
+          .
+        </p>
+      </Accordion>
+    </>,
+  );
+  nodes.set(
+    "Länkar och media",
+    <>
+      {p.links.length > 0 && (
+        <Accordion title="Länkar och media">
+          {p.links.map((l) => (
+            <p key={l.url}>
+              <a href={l.url} target="_blank" rel="noopener noreferrer">
+                {l.label} ↗
+              </a>
+            </p>
+          ))}
+        </Accordion>
+      )}
+    </>,
+  );
+  return (
+    <div className="detail-info-card">
+      <h3>Fakta om bostaden</h3>
+      {factSectionOrder.map((title) => (
+        <Fragment key={title}>{nodes.get(title)}</Fragment>
+      ))}
+    </div>
+  );
+}
+
 function Overview({
   label,
   value,
@@ -441,29 +490,13 @@ function Overview({
   value: string | null;
   info?: string;
 }) {
-  const [open, setOpen] = useState(false);
   if (value === null) return null;
   return (
-    <div className="detail-fact">
+    <div className={`detail-fact${info ? " detail-fact--has-info" : ""}`}>
       <span className="detail-fact-label">{label}</span>
       <span className="detail-fee-value-line">
         <strong>{value}</strong>
-        {info && (
-          <span className={`detail-fact-info${open ? " info-tap-open" : ""}`}>
-            <button
-              className="detail-info-button"
-              aria-label={`Information om ${label}`}
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-              onBlur={() => setOpen(false)}
-            >
-              i
-            </button>
-            <span className="detail-info-popup" role="tooltip">
-              {info}
-            </span>
-          </span>
-        )}
+        {info && <FactTooltip label={label} text={info} overview />}
       </span>
     </div>
   );

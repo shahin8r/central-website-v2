@@ -5,3 +5,14 @@
 .detail-lightbox-stage{display:flex;align-items:center;justify-content:center;min-height:0;flex:1}.detail-lightbox-stage .detail-lightbox-image{display:block}.floorplan-controls{color:var(--navy);padding:8px}.floorplan-controls button{color:var(--navy)}.detail-floorplan-head{position:relative}.detail-room-item .detail-room-text:only-child{grid-column:1/-1}.booking-field select{width:100%;padding:12px;border:1px solid #cbd7de;border-radius:3px;background:white;font:inherit}.booking-submit:disabled{opacity:.6;cursor:wait}.contact-team,.contact-end,#detail-viewing-options,#detail-bid-panel{scroll-margin-top:110px}
 
 .form-error{grid-column:1/-1}.contact-team,.contact-end{scroll-margin-top:110px}.detail-lightbox-stage{touch-action:pan-y}.central-compositor-track{touch-action:pan-y}
+
+/* Tooltip visibility is controlled consistently for hover, keyboard and touch. */
+#detail-view .info-tap-open > .detail-info-popup{opacity:1!important;visibility:visible!important;transform:translateY(0)!important}
+#detail-view .detail-info-popup{white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;pointer-events:auto}
+#detail-view .detail-overview-facts .detail-fact--has-info .detail-info-popup::before,#detail-view .detail-inline-list .detail-info-popup::before{left:var(--tooltip-arrow-left,6px);right:auto}
+#detail-view .detail-overview-facts .detail-fact--has-info .detail-info-popup[data-placement=above]::before,#detail-view .detail-inline-list .detail-info-popup[data-placement=above]::before{top:100%;bottom:auto;border-color:#17394f transparent transparent transparent}
+#detail-view .detail-overview-facts .detail-fact--has-info .detail-info-popup{white-space:pre-line}
+
+#detail-view .detail-tooltip-copy{display:block;max-height:calc(100dvh - 60px);overflow-y:auto}
+#detail-view .detail-info-trigger.info-tap-open::after,#detail-view .detail-fact-info.info-tap-open::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px}
+#detail-view .info-tap-open:has(> .detail-info-popup[data-placement=above])::after{top:auto;bottom:100%}
