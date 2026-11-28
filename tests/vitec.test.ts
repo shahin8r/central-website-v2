@@ -818,3 +818,28 @@ test("booking accepts reference reminder intervals and preserves Vitec contact a
   }
   for (const reminderTime of [-1, 15, 1440]) assert.equal(enquirySchema.safeParse({ ...input, reminderTime }).success, false);
 });
+
+test("Viewing GET sends the documented customer/estate path, unchanged auth, and no body", async () => {
+  for (const credentials of [
+    { username: "user", password: "p:a/ss+word" },
+    { authKey: Buffer.from("user:p:a/ss+word").toString("base64") },
+  ]) {
+    const requests: { url: string; request: Request }[] = [];
+    const client = new VitecClient({ customerId: "M10076", ...credentials }, async (url, init) => {
+      requests.push({ url: String(url), request: new Request(url, init) });
+      return Response.json([]);
+    });
+    await client.listEstates("1480");
+    await client.viewings("OBJ5Q853TN2GTVMGW5MBA");
+    const estate = requests[0].request;
+    const viewing = requests[1].request;
+    assert.equal(viewing.url, "https://connect.maklare.vitec.net/Viewing/M10076/OBJ5Q853TN2GTVMGW5MBA");
+    assert.equal(viewing.method, "GET");
+    assert.equal(viewing.body, null);
+    assert.equal(viewing.headers.get("authorization"), estate.headers.get("authorization"));
+    assert.equal(viewing.headers.get("authorization"), `Basic ${Buffer.from("user:p:a/ss+word").toString("base64")}`);
+    assert.equal(viewing.headers.get("accept"), "application/json");
+    assert.equal(viewing.redirect, "error");
+    assert.equal((await estate.json()).customerId, "M10076");
+  }
+});

@@ -62,3 +62,16 @@ sent as minutes (0, 30, 60, 120, 180, 240), with 30 selected initially. Vitec
 receives `smsReminder`, `mailConfirmation`, and `smsConfirmation`. The success
 screen appears only after the server accepts the booking and shows the selected
 slot and property. Availability is rechecked on submission without changing ISR.
+
+Run `yarn vitec:check --viewings ESTATE_ID` for a read-only Viewing endpoint
+access check. This does not create a participant or prove write permission.
+The implementation-session check could not resolve the API host (`EAI_AGAIN`);
+no live bookings or confirmations were sent. When slot access is unavailable,
+the existing public Vitec booking link remains the fallback.
+
+For a redacted request/response trace, run
+`yarn vitec:check --viewings ESTATE_ID --verbose`. It logs the actual Request
+passed to fetch: method, URL, application headers, body and redirect policy,
+plus response status, timing and selected diagnostic headers. Error bodies are
+limited to 4096 bytes; known credentials are redacted. Successful response
+bodies are omitted. This diagnostic only makes read requests and never books.
