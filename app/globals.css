@@ -584,7 +584,7 @@ html.motion-enabled #catalog-view .catalog-sold-selection .sold-homes__divider,
 
 /* Behåll desktopjusteringen; mobil och surfplatta använder den ursprungliga layouten från v567. */
 @media (min-width:821px){
-  #guide-view .guide-step-top{display:flex!important;align-items:center!important;justify-content:center!important;height:100%;}
+  #guide-view .guide-step-top{display:flex!important;align-items:center!important;justify-content:center!important;}
   #guide-view .guide-step-num{display:block;line-height:.88!important;position:relative;top:-1px!important;}
 }
 
