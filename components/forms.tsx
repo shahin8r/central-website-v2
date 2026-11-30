@@ -357,7 +357,7 @@ export function EnquiryForm({
         )}
         <button
           className={
-            person ? "booking-submit" : inline ? "contact-send" : "btn btn-navy"
+            person ? "btn booking-submit" : inline ? "contact-send" : "btn btn-navy"
           }
           disabled={busy || (kind === "viewing" && !selectedSlot)}
           type="submit"
