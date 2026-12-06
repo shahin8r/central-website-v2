@@ -1,5 +1,6 @@
 import { organizationSchema, siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
+import { GoogleTagManager } from "@next/third-parties/google";
 import Header from "@/components/generated/Header";
 import Footer from "@/components/generated/Footer";
 import { SiteBehaviour } from "@/components/site-behaviour";
@@ -43,6 +44,7 @@ export default function RootLayout({
         <Footer />
         <SiteBehaviour />
       </body>
+      <GoogleTagManager gtmId="GTM-ND89HRS5" />
     </html>
   );
 }
