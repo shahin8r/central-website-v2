@@ -54,6 +54,8 @@ const enumLabels: Record<string, string> = {
   Performed: "Utförd",
   Genuine: "Ja",
   NotGenuine: "Nej",
+  PrivateHousingCompany: "Äkta",
+  NotPrivateHousingCompany: "Oäkta",
   TenantOwnedAssociation: "Bostadsrättsförening",
   HousingCooperative: "Bostadsrätt",
   Bostadsratt: "Bostadsrätt",
