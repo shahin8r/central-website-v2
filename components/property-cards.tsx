@@ -180,7 +180,12 @@ export function Sold({
           }
         >
           <div className="sold-homes__headings">
-            <h2 className="serif">Urval av sålda bostäder</h2>
+            <h2
+              className="serif"
+              id={catalog ? "catalog-sold-heading" : "sold-homes-title"}
+            >
+              Urval av sålda bostäder
+            </h2>
           </div>
         </div>
         <Carousel variant={catalog ? "catalog" : "sold"}>
