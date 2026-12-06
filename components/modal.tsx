@@ -79,9 +79,7 @@ export function Modal({
                 : "detail-floorplan-head"
             }
           >
-            {variant === "gallery" ? (
-              <span>{label}</span>
-            ) : (
+            {variant === "floorplan" && (
               <div>
                 <span className="detail-floorplan-kicker">
                   BOSTADENS PLANLÖSNING
