@@ -495,7 +495,9 @@ function PropertyFacts({ p }: { p: Property }) {
           <ul className="detail-documents">
             {p.documents.map((d) => (
               <li key={d.id}>
-                <a href={d.href}>{d.name} ↓</a>
+                <a href={d.href} target="_blank" rel="noopener noreferrer">
+                  {d.name}
+                </a>
               </li>
             ))}
           </ul>

@@ -10,11 +10,19 @@ export async function GET(request: Request) {
     .slice(0, 200);
   try {
     const response = await vitec().document(id);
+    const upstreamType = response.headers.get("content-type");
+    const genericType = !upstreamType ||
+      ["application/octet-stream", "binary/octet-stream", "application/binary"]
+        .includes(upstreamType.split(";")[0].trim().toLowerCase());
+    // Vitec may serve PDFs as generic binary data, which browsers download
+    // even with Content-Disposition: inline.
+    const contentType = genericType && /\.pdf$/i.test(name)
+      ? "application/pdf"
+      : upstreamType || "application/octet-stream";
     return new Response(response.body, {
       headers: {
-        "Content-Type":
-          response.headers.get("content-type") ?? "application/octet-stream",
-        "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}`,
+        "Content-Type": contentType,
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(name)}`,
         "Cache-Control": "public, max-age=120, s-maxage=120",
         "X-Content-Type-Options": "nosniff",
       },
