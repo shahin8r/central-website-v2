@@ -47,6 +47,26 @@ test("contact form and modal fields have unique labelled controls when rendered 
   assert.doesNotMatch(html, /<form id="valuation-form"[^>]*><h2/);
 });
 
+test("estate teaser and main description follow the prototype's read-more layout", () => {
+  const p = property({
+    description: {
+      shortSellingDescription: "Teaser from Vitec",
+      longSellingDescription: "Main description from Vitec",
+    },
+  });
+  assert.equal(p.intro, "Teaser from Vitec");
+  assert.equal(p.description, "Main description from Vitec");
+  const html = renderToStaticMarkup(<PropertyDetail p={p} />);
+  assert.match(
+    html,
+    /<p class="preserve-lines">Teaser from Vitec<\/p><div hidden="" class="detail-story-expanded" id="property-story"><p class="preserve-lines">Main description from Vitec<\/p><\/div>/,
+  );
+  assert.match(
+    html,
+    /class="detail-story-toggle" aria-expanded="false" aria-controls="property-story">Läs mer/,
+  );
+});
+
 test("room descriptions are retained when an estate has no optional fact groups", () => {
   const p = property({
     interior: { rooms: [{ heading: "Kök", text: "API room description" }] },
