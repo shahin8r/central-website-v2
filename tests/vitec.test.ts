@@ -666,14 +666,13 @@ test("fact rows retain the reference order after missing values are filtered", (
     p.sections.find((g) => g.title === "Förening")?.fields.map((f) => f.label),
     [
       "Namn",
+      "Organisationsform",
       "Organisationsnummer",
       "Antal lägenheter",
       "Äger marken",
       "Om föreningen",
       "Renoveringar",
       "Gårdsplats",
-      "Organisationsform",
-      "Avgiftsinformation",
     ],
   );
 });

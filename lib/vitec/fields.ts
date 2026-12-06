@@ -128,6 +128,7 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
 ];
 export const associationFields: FieldSpec[] = [
   ["Namn", "name"],
+  ["Organisationsform", "organizationalForm"],
   ["Organisationsnummer", "corporateNumber"],
   ["Antal lägenheter", "numberOfApartments"],
   ["Äkta förening", "genuineAssociation"],
@@ -136,6 +137,7 @@ export const associationFields: FieldSpec[] = [
   ["Tillåter juridisk person som köpare", "economy.allowLegalPersonAsBuyer"],
   ["Pantsättningsavgift", "economy.pledgeFee", "kr"],
   ["Överlåtelseavgift", "economy.transferFee", "kr"],
+  ["Överlåtelseavgiften betalas av", "economy.transferFeePaidBy"],
   ["Om föreningen", "descriptions.generalAboutAssociation"],
   ["Ekonomi", "economy.finances"],
   ["Renoveringar", "descriptions.renovations"],
@@ -143,11 +145,8 @@ export const associationFields: FieldSpec[] = [
   ["Parkering", "descriptions.parking"],
   ["Gårdsplats", "descriptions.courtyard"],
   ["Övrigt", "descriptions.other"],
-  ["Organisationsform", "organizationalForm"],
   ["Antal hyreslägenheter", "numberOfRentalApartments"],
   ["Antal lokaler", "numberOfPremises"],
-  ["Överlåtelseavgiften betalas av", "economy.transferFeePaidBy"],
-  ["Avgiftsinformation", "economy.monthlyFeeInformation"],
   ["Andrahandsuthyrning", "economy.sublettingPolicy"],
   ["TV och bredband", "descriptions.tvAndBroadband"],
   ["Försäkring", "descriptions.insurance"],
