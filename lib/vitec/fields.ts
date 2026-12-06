@@ -84,6 +84,7 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
       ["Uppvärmning", "building.heating"],
       ["Ventilation", "ventilation.type"],
       ["Energideklaration", "energyDeclaration.completed"],
+      ["Energideklaration, datum", "energyDeclaration.energyDeclarationDate"],
       [
         "Energiprestanda",
         "energyDeclaration.energyConsumption",
@@ -102,7 +103,6 @@ export const factGroups: { title: string; fields: FieldSpec[] }[] = [
       ["Hiss", "floorAndElevator.elevator"],
       ["Hiss, beskrivning", "floorAndElevator.descriptionOfElevator"],
       ["Ventilationskontroll", "ventilation.inspection"],
-      ["Energideklaration, datum", "energyDeclaration.energyDeclarationDate"],
       [
         "Primärenergital",
         "energyDeclaration.primaryEnergyNumber",
