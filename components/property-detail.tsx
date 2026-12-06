@@ -11,13 +11,13 @@ import Link from "next/link";
 import { factSectionOrder } from "@/lib/vitec/fields";
 import type { Property, PublicViewing } from "@/lib/vitec/mappers";
 import { money, imageUrl } from "@/lib/vitec/mappers";
-import { dateTime } from "./property-cards";
 import { phoneNumber, viewingDate } from "@/lib/presentation";
 import { FactTooltip } from "./fact-tooltip";
 import { Modal } from "./modal";
 import { EnquiryForm } from "./forms";
 export function PropertyDetail({ p }: { p: Property }) {
   const [expanded, setExpanded] = useState(false);
+  const [bidHistoryExpanded, setBidHistoryExpanded] = useState(false);
   const [dialog, setDialog] = useState<"interest" | PublicViewing | null>(null);
   const [gallery, setGallery] = useState<{
     floor: boolean;
@@ -206,38 +206,82 @@ export function PropertyDetail({ p }: { p: Property }) {
           </div>
           <div className="detail-side-column">
             {p.biddingActive && (
-              <div id="detail-bid-panel" className="detail-bid-panel">
-                <span className="detail-small">Budgivning pågår</span>
+              <section
+                id="detail-bid-panel"
+                className="detail-bid-panel"
+                aria-labelledby="detail-bid-panel-title"
+              >
+                <div className="detail-bid-heading">
+                  {p.bids.length > 0 && (
+                    <span className="detail-bid-lead-label">Högsta bud</span>
+                  )}
+                  <span className="detail-bid-kicker" id="detail-bid-panel-title">
+                    Budgivning pågår
+                  </span>
+                </div>
                 {p.bids.length > 0 && (
-                  <>
-                    <h3>Högsta bud</h3>
-                    <strong className="detail-bid-highest">
+                  <div className="detail-bid-lead">
+                    <strong>
                       {money(Math.max(...p.bids.map((b) => b.amount)))}
                     </strong>
                     {p.price !== null && <p>Utgångspris: {money(p.price)}</p>}
-                    {p.showBidHistory && (
-                      <Accordion title="Budhistorik">
-                        {p.bids.map((b) => (
-                          <div className="detail-bid-row" key={b.id}>
-                            <strong className="detail-bid-row-price">
-                              {money(b.amount)}
-                            </strong>
-                            <span className="detail-bid-row-bidder">
-                              {b.alias}
-                            </span>
-                            <time
-                              className="detail-bid-row-timestamp"
-                              dateTime={b.dateAndTime}
-                            >
-                              {dateTime(b.dateAndTime)}
-                            </time>
-                          </div>
-                        ))}
-                      </Accordion>
-                    )}
-                  </>
+                  </div>
                 )}
-              </div>
+                <button
+                  type="button"
+                  className="detail-bid-panel-toggle"
+                  aria-expanded={bidHistoryExpanded}
+                  aria-controls="detail-bid-history"
+                  onClick={() => setBidHistoryExpanded(!bidHistoryExpanded)}
+                >
+                  <strong>Budhistorik</strong>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 15 6-6 6 6" />
+                  </svg>
+                </button>
+                <div
+                  id="detail-bid-history"
+                  className="detail-bid-history"
+                  hidden={!bidHistoryExpanded}
+                >
+                  {p.bids.length > 0 && (
+                    <div className="detail-bid-list">
+                      {p.bids.map((b) => (
+                        <div className="detail-bid-row" key={b.id}>
+                          <strong className="detail-bid-row-price">
+                            {money(b.amount)}
+                          </strong>
+                          <span className="detail-bid-row-bidder">
+                            {b.alias && /^\d+$/.test(b.alias.trim())
+                              ? `Budgivare ${b.alias.trim()}`
+                              : b.alias}
+                          </span>
+                          <time
+                            className="detail-bid-row-timestamp"
+                            dateTime={b.dateAndTime}
+                          >
+                            <span className="detail-bid-row-date">
+                              {new Intl.DateTimeFormat("sv-SE", {
+                                year: "numeric",
+                                month: "2-digit",
+                                day: "2-digit",
+                                timeZone: "Europe/Stockholm",
+                              }).format(new Date(b.dateAndTime))}
+                            </span>
+                            <span className="detail-bid-row-clock">
+                              kl. {new Intl.DateTimeFormat("sv-SE", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                timeZone: "Europe/Stockholm",
+                              }).format(new Date(b.dateAndTime))}
+                            </span>
+                          </time>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
             )}
             <aside
               className={`detail-contact${!p.viewings.length ? " detail-contact--no-viewings" : ""}`}

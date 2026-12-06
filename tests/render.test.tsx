@@ -69,14 +69,39 @@ test("catalogue sold carousel uses its own reference layout and final price", ()
   assert.doesNotMatch(html, /class="sold-home"/);
 });
 
-test("highest-bid-only permission does not show a bid-history interface", () => {
+test("bid history shows the published highest bid without exposing other or cancelled bids", () => {
   const p = property({
     internetSettings: { bidSetting: "ShowHighestBid" },
-    bids: [{ id: "B1", amount: 3000000, dateAndTime: "2026-01-01T12:00:00Z" }],
+    bids: [
+      { id: "B1", alias: "Published bidder", amount: 3000000, dateAndTime: "2026-01-01T12:00:00Z" },
+      { id: "B2", alias: "Hidden lower bidder", amount: 2900000, dateAndTime: "2026-01-02T12:00:00Z" },
+      { id: "B3", alias: "Cancelled bidder", amount: 3100000, dateAndTime: "2026-01-03T12:00:00Z", cancelled: true },
+    ],
   });
   const html = renderToStaticMarkup(<PropertyDetail p={p} />);
   assert.match(html, /Högsta bud/);
-  assert.doesNotMatch(html, /Budhistorik/);
+  assert.match(html, /Budhistorik/);
+  assert.doesNotMatch(html, /Budhistoriken är inte publicerad|Hidden lower bidder|Cancelled bidder/);
+  assert.equal((html.match(/class="detail-bid-row"/g) ?? []).length, 1);
+  assert.match(html, /Published bidder/);
+  assert.match(html, /class="detail-bid-row-date">2026-01-01/);
+  assert.match(html, /class="detail-bid-row-clock">kl. 13:00/);
+});
+
+test("published full bid history renders all active bids", () => {
+  const p = property({
+    internetSettings: { bidSetting: "ShowBiddhistory" },
+    bids: [
+      { id: "B1", alias: "1", amount: 3000000, dateAndTime: "2026-01-01T12:00:00Z" },
+      { id: "B2", alias: "Budgivare 2", amount: 3100000, dateAndTime: "2026-01-02T12:00:00Z" },
+    ],
+  });
+  const html = renderToStaticMarkup(<PropertyDetail p={p} />);
+  assert.equal((html.match(/class="detail-bid-row"/g) ?? []).length, 2);
+  assert.match(html, /class="detail-bid-row-bidder">Budgivare 1/);
+  assert.match(html, /class="detail-bid-row-bidder">Budgivare 2/);
+  assert.doesNotMatch(html, /Budgivare Budgivare/);
+  assert.doesNotMatch(html, /Budhistoriken är inte publicerad/);
 });
 
 test("featured homes retain real viewing and bidding badges from the reference", () => {
