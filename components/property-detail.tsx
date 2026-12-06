@@ -668,6 +668,7 @@ function Gallery({
         />
       </div>
       <div
+        hidden={floor && images.length < 2}
         className={
           floor
             ? "gallery-controls floorplan-controls"
@@ -684,9 +685,7 @@ function Gallery({
         >
           ‹
         </button>
-        <span>
-          {floor ? "Planritning" : "Bild"} {index + 1} av {images.length}
-        </span>
+        {!floor && <span>Bild {index + 1} av {images.length}</span>}
         <button
           hidden={images.length < 2}
           className={
@@ -698,6 +697,13 @@ function Gallery({
           ›
         </button>
       </div>
+      {floor && (
+        <div className="detail-floorplan-foot">
+          <span>
+            Viss avvikelse kan förekomma. Skala och mått kan avvika från verkligheten.
+          </span>
+        </div>
+      )}
     </Modal>
   );
 }
