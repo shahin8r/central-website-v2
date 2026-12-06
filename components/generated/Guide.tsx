@@ -43,7 +43,7 @@ export default function Guide() {
               <div className={"guide-hero-frame"}>
                 <img
                   src={"/reference/e82af5c69d7562cd.webp"}
-                  alt={"Panoramautsikt över Eriksberg och vattnet i Göteborg"}
+                  alt={"Sommarvy över Göteborg"}
                   decoding={"async"}
                   loading={"lazy"}
                 />
