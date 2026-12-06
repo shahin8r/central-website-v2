@@ -321,6 +321,16 @@ export function PropertyDetail({ p }: { p: Property }) {
                   </div>
                   );
                 })}
+                {!p.sold && p.viewings.length === 0 && (
+                  <div className="detail-no-viewings" id="detail-no-viewings">
+                    <div className="detail-no-viewings-row">
+                      <strong>Kontakta oss om visning</strong>
+                    </div>
+                    <div className="detail-no-viewings-row">
+                      <span>Vi hjälper dig vidare med nästa steg.</span>
+                    </div>
+                  </div>
+                )}
               </div>
               {p.viewings.length > 0 && (
                 <p className="detail-contact-desc">
@@ -331,7 +341,9 @@ export function PropertyDetail({ p }: { p: Property }) {
               {!p.viewings.length && (
                 <p className="detail-contact-desc">
                   {p.missingViewingText ||
-                    "Kontakta oss så hjälper vi dig vidare med nästa steg."}
+                    (p.sold
+                      ? "Kontakta oss så hjälper vi dig vidare med nästa steg."
+                      : "Är du intresserad av bostaden? Lämna en intresseanmälan så återkommer vi med mer information och eventuella kommande visningar.")}
                 </p>
               )}
               {!p.sold && (
