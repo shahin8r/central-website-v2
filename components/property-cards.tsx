@@ -165,7 +165,9 @@ export function Sold({
   properties: PropertyCardData[];
   catalog?: boolean;
 }) {
-  const sold = properties.filter((p) => p.sold);
+  const sold = properties
+    .filter((p) => p.sold)
+    .sort((a, b) => (b.finalPrice ?? -Infinity) - (a.finalPrice ?? -Infinity));
   if (!sold.length) return null;
   return (
     <section

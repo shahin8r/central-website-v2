@@ -12,7 +12,7 @@ export default function Home({
     <main id={"home-view"}>
       <section aria-labelledby={"hero-title"} className={"hero"}>
         <img
-          alt={"Älvsborgsbron med renoverade bronspropellrar vid Göteborgs kaj"}
+          alt={"Älvsborgsbron i Göteborg"}
           className={"hero__image"}
           id={"hero-picture"}
           src={"/reference/hero.webp"}
