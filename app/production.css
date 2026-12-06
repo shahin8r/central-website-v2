@@ -17,3 +17,6 @@
 #detail-view .info-tap-open:has(> .detail-info-popup[data-placement=above])::after{top:auto;bottom:100%}
 
 .detail-lightbox-top{justify-content:flex-end}
+
+#contact-view .contact-person-image{height:auto;aspect-ratio:auto}
+#contact-view .contact-person-photo{width:100%;height:auto;object-fit:contain;object-position:center}

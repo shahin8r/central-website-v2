@@ -84,6 +84,8 @@ export default function Contact() {
               <div className={"contact-person-image"}>
                 <img
                   className={"contact-person-photo"}
+                  width={3239}
+                  height={4032}
                   src={"/arber.jpg"}
                   alt={"Arber Ismajli"}
                   decoding={"async"}
@@ -110,6 +112,8 @@ export default function Contact() {
               <div className={"contact-person-image"}>
                 <img
                   className={"contact-person-photo"}
+                  width={3239}
+                  height={4032}
                   src={"/vildane.jpg"}
                   alt={"Vildane Ismaili"}
                   decoding={"async"}
@@ -134,6 +138,8 @@ export default function Contact() {
               <div className={"contact-person-image"}>
                 <img
                   className={"contact-person-photo"}
+                  width={3239}
+                  height={4032}
                   src={"/gentiana.jpg"}
                   alt={"Gentiana Roka"}
                   decoding={"async"}
