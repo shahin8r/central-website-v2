@@ -1,13 +1,14 @@
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { getProperty, getProperties } from "@/lib/vitec/data";
+import { getProperty } from "@/lib/vitec/data";
 import { PropertyDetail } from "@/components/property-detail";
 import CallToAction from "@/components/generated/CallToAction";
 export const revalidate = 120;
 export const dynamic = "force-static";
 export const dynamicParams = true;
-export async function generateStaticParams() {
-  return (await getProperties()).map((p) => ({ id: p.id }));
+export function generateStaticParams() {
+  // Generate and cache each listing on its first request in the runtime region.
+  return [];
 }
 export async function generateMetadata({
   params,

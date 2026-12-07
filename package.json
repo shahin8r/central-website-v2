@@ -15,7 +15,7 @@
     "fonts:vendor": "node scripts/vendor-fonts.mjs",
     "prebuild": "node scripts/vendor-fonts.mjs",
     "check:cache": "node scripts/check-static-cache.cjs",
-    "test:build": "CENTRAL_TEST_BUILD=1 NODE_OPTIONS=\"--require ./tests/preload-vitec.cjs\" next build --webpack",
+    "test:build": "CENTRAL_TEST_BUILD=1 NODE_OPTIONS=\"--require ./tests/forbid-build-vitec.cjs\" next build --webpack",
     "test:browser": "node scripts/check-browser.mjs"
   },
   "dependencies": {

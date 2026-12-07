@@ -19,7 +19,9 @@ npm run dev
 
 Import this directory as a Next.js project; use `npm run build`, the standard `.next` output, and Node.js 22+. Set the variables from `.env.example` in the appropriate Vercel environments. Set `NEXT_PUBLIC_SITE_URL` to the canonical production domain. The reCAPTCHA site key must allow the deployed hostname; Resend must authorize `centralfast.se`.
 
-Do not set `CENTRAL_TEST_BUILD` or load `tests/preload-vitec.cjs` in Vercel. No deployment has been performed.
+`vercel.json` pins runtime functions to Stockholm (`arn1`) because Vitec blocks requests from outside Europe. Vitec data is fetched after deployment, never during the build, so Vercel can build in the US. The first request needs to populate the data cache.
+
+Do not set `CENTRAL_TEST_BUILD` or load the test preload scripts in Vercel.
 
 ## Data and caching
 
@@ -27,7 +29,7 @@ Do not set `CENTRAL_TEST_BUILD` or load `tests/preload-vitec.cjs` in Vercel. No 
 - `schemas.ts`: runtime-validated API responses. `mappers.ts`: explicit public presentation models. No raw estate, participant, seller, buyer, or broker account data is sent to the browser.
 - `fields.ts`: public property fact allowlist, covering the new design's apartment, operating-cost, building, energy, association and area sections. Property-specific association overrides take precedence over association defaults; missing values are omitted.
 - The catalogue includes Göteborg, Mölndal and Varberg. It recognizes Vitec's estate-type collections and calls the corresponding detail endpoint. Housing-cooperative details and house interiors have separate API mappings; project queries use `projectId`.
-- Homepage, catalogue and listing pages use 120-second ISR. Published listings are generated at build time; new IDs are generated on demand. Shared API reads, including the read-only list POST, use Next's persistent data cache. A regeneration error preserves the previous page rather than publishing fabricated or empty data.
+- Homepage, catalogue and sitemap rendering waits for a request before accessing Vitec. Shared API reads, including the read-only list POST, use Next's persistent data cache with 120-second revalidation. Property detail pages are generated on their first request and use 120-second ISR; no listing IDs are fetched during the build. A listing regeneration error preserves the previous page rather than publishing fabricated or empty data.
 - Editorial pages are static. Catalogue browser payloads contain card fields only. Forms remain uncached; booking submissions recheck publication and slot availability, and enable Vitec booking-limit/deadline validation.
 - Interest and viewing registrations go to Vitec. Other enquiries go to `info@centralfast.se` through Resend. All submissions require server-validated reCAPTCHA. Browser form checks must mock writes; do not send test leads to production.
 
@@ -44,14 +46,14 @@ npm run build
 npm run check:cache
 ```
 
-A network-isolated build can be tested with explicit fixtures:
+Verify that the build makes no Vitec requests:
 
 ```sh
 npm run test:build
 CENTRAL_TEST_BUILD=1 npm run check:cache
 ```
 
-Fixtures live exclusively in `tests/preload-vitec.cjs` and build into `.next-test`, separate from `.next`. They are not a production fallback. Normal builds fail if Vitec cannot be reached during pre-rendering.
+`test:build` builds into `.next-test`, separate from `.next`, and loads `tests/forbid-build-vitec.cjs`, which terminates the build if any Vitec request is attempted. Runtime browser fixtures remain in `tests/preload-vitec.cjs`; they are not a production fallback.
 
 For browser checks, start the real dev server (or `CENTRAL_TEST_BUILD=1 NODE_OPTIONS='--require ./tests/preload-vitec.cjs' npm run dev` for isolated testing), then:
 
@@ -64,9 +66,9 @@ npm run test:browser
 
 ### Verification performed here
 
-Type checking, API contract/data tests, server-rendered UI regression tests, and a full fixture production build passed. The review also checked generated pages for missing local assets, duplicate IDs, and broken same-page anchor links. The prerender manifest confirms static editorial pages and 120-second ISR for the homepage, catalogue and generated listing pages, with on-demand listing generation enabled.
+API/data and server-rendered UI tests pass. A full production-mode test build passed with a guard that terminates the process on any Vitec request. The prerender manifest confirms static editorial pages, request-time homepage/catalogue/sitemap rendering, and on-demand listing generation. With mocked Vitec responses, all four data routes returned successful populated responses; a repeated listing request returned a cache HIT with 120-second ISR.
 
-The live build compiled and type-checked, then stopped because this execution environment could not resolve `connect.maklare.vitec.net`. Live API permission/data validation and real-media checks remain outstanding. Chrome launch and local listening sockets are also restricted here, so screenshot parity, browser interactions, and request-level cache regeneration/failure recovery have not been verified. Run the checks above in an unrestricted local environment before deployment.
+The runtime check uses fixtures and does not verify Vitec access from Vercel. After deploying, confirm live Vitec requests succeed from Stockholm (`arn1`).
 
 ## SEO and launch
 

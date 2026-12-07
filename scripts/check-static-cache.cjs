@@ -4,15 +4,11 @@ const dir = process.env.CENTRAL_TEST_BUILD === "1" ? ".next-test" : ".next";
 const manifest = JSON.parse(
   fs.readFileSync(`${dir}/prerender-manifest.json`, "utf8"),
 );
-for (const route of [
-  "/",
-  "/bostader",
-  ...Object.keys(manifest.routes).filter((p) => p.startsWith("/bostader/")),
-])
+for (const route of ["/", "/bostader", "/sitemap.xml"])
   assert.equal(
-    manifest.routes[route]?.initialRevalidateSeconds,
-    120,
-    `${route} must use 120-second ISR`,
+    manifest.routes[route],
+    undefined,
+    `${route} must defer Vitec requests until runtime`,
   );
 assert.ok(
   manifest.dynamicRoutes["/bostader/[id]"],
@@ -36,5 +32,5 @@ for (const route of [
     `${route} must be static`,
   );
 console.log(
-  "Verified static editorial pages and 120-second ISR for homepage, catalogue and listing pages.",
+  "Verified static editorial pages, runtime data pages and on-demand listing generation.",
 );
