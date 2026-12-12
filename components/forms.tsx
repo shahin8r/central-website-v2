@@ -349,13 +349,6 @@ export function EnquiryForm({
             information om behandling av personuppgifter
           </Link>
           . Vi använder uppgifterna för att hantera din {kind === "viewing" ? "bokning" : "förfrågan"}.
-          <span className="recaptcha-disclosure">
-            Den här webbplatsen skyddas av reCAPTCHA och Googles{" "}
-            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">integritetspolicy</a>
-            {" och "}
-            <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">användarvillkor</a>
-            {" gäller."}
-          </span>
         </p>
         {error && (
           <p role="alert" className="form-error">
@@ -380,6 +373,13 @@ export function EnquiryForm({
             <path d="M4 12h16m-7-7 7 7-7 7" />
           </svg>
         </button>
+        <p className="recaptcha-disclosure">
+          Den här webbplatsen skyddas av reCAPTCHA och Googles{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">integritetspolicy</a>
+          {" och "}
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">användarvillkor</a>
+          {" gäller."}
+        </p>
       </form>
     </div>
   );

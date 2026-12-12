@@ -1316,5 +1316,5 @@ html.motion-enabled #catalog-view .catalog-sold-selection .sold-homes__divider,
 
 /* reCAPTCHA branding is shown in each form instead of the floating badge. */
 .grecaptcha-badge{visibility:hidden;}
-.recaptcha-disclosure{display:block;margin-top:8px;font-size:11px;line-height:1.6;}
+form > .recaptcha-disclosure{display:block;grid-column:1/-1;margin:10px 0 0;font-size:11px;line-height:1.6;color:#617787;}
 .recaptcha-disclosure a{text-decoration:underline;text-underline-offset:2px;}
