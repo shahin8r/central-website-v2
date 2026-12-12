@@ -842,3 +842,22 @@ test("Viewing GET sends the documented customer/estate path, unchanged auth, and
     assert.equal((await estate.json()).customerId, "M10076");
   }
 });
+
+test("public Vimeo media is extracted safely from Vitec embed HTML and direct links", () => {
+  const p = mapEstate(ref, estate({ advertiseOn: { homepage: true, links: [
+    { category: "Media", text: "Bostadsfilm", links: [
+      '<div><iframe src="https://player.vimeo.com/video/1244646144?badge=0&amp;h=abc123"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script>',
+      'https://player.vimeo.com/video/1244646144?badge=0&h=abc123',
+      'https://vimeo.com/123456/privatehash',
+      '<iframe src="https://evil.example/video/123"></iframe>',
+      'javascript:alert(1)',
+      'https://player.vimeo.com.evil.example/video/123',
+    ] },
+    { category: "Other", links: ['https://vimeo.com/999999'] },
+  ] } }));
+  assert.deepEqual(p.videos, [
+    { src: 'https://player.vimeo.com/video/1244646144?badge=0&h=abc123', title: 'Bostadsfilm' },
+    { src: 'https://player.vimeo.com/video/123456?h=privatehash', title: 'Bostadsfilm' },
+  ]);
+  assert.deepEqual(mapEstate(ref, estate()).videos, []);
+});

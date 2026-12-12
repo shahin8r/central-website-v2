@@ -41,6 +41,7 @@ Official documentation checked during implementation:
 | Balcony, patio, TV/broadband, neighbourhood | `balconyPatio`, `tvAndBroadband`, `surrounding` |
 | Documents | `advertiseOn.documents` plus association documents, deduplicated by file ID |
 | Gallery / floor plans | Public `images` sorted by `orderNumber`; floor-plan category separated from photos |
+| Property video | Vimeo embeds or URLs in `advertiseOn.links` with category `Media`; validated player URLs only, appended after photos in the gallery |
 | Public media/external links | `advertiseOn.links`, validated HTTP(S) URLs |
 | Responsible broker | `assignment.responsibleBroker` → public User API |
 | Bids | `bids` plus `internetSettings.bidSetting` |

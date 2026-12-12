@@ -13,6 +13,28 @@ import {
   type Viewing,
   type VitecRecord,
 } from "./schemas";
+/** Extract Vimeo media without rendering HTML or scripts supplied by Vitec. */
+function vimeoEmbed(value: string): string | null {
+  const source = value.match(/<iframe\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/i)?.[1] ?? value;
+  try {
+    const url = new URL(source.replace(/&amp;/gi, "&"));
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    if (url.hostname === "player.vimeo.com" && /^\/video\/\d+$/.test(url.pathname)) {
+      return url.href;
+    }
+    if (["vimeo.com", "www.vimeo.com"].includes(url.hostname)) {
+      const match = url.pathname.match(/^\/(\d+)(?:\/([a-zA-Z0-9]+))?\/?$/);
+      if (match) {
+        const embed = new URL(`https://player.vimeo.com/video/${match[1]}`);
+        const hash = match[2] || url.searchParams.get("h");
+        if (hash) embed.searchParams.set("h", hash);
+        return embed.href;
+      }
+    }
+  } catch {}
+  return null;
+}
+
 export function valueAt(data: unknown, path: string): unknown {
   return path
     .split(".")
@@ -330,6 +352,13 @@ export function mapEstate(
       factTooltipPaths["baseInformation.monthlyFee"],
     ),
     photos,
+    videos: (estate.advertiseOn.links ?? [])
+      .filter((group) => group.category === "Media")
+      .flatMap((group) => (group.links ?? []).flatMap((value) => {
+        const src = vimeoEmbed(value);
+        return src ? [{ src, title: group.text || `Video – ${address}` }] : [];
+      }))
+      .filter((video, index, videos) => videos.findIndex((v) => v.src === video.src) === index),
     sections,
     documents: [...new Map(documents.map((d) => [d.id, d])).values()],
     heading:

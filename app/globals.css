@@ -1274,3 +1274,15 @@ html.motion-enabled #catalog-view .catalog-sold-selection .sold-homes__divider,
     transform:translateY(0) !important;
   }
 }
+
+/* Property video shares the photo slideshow and its navigation. */
+.detail-lightbox-video{
+  display:block;
+  width:min(1100px,calc(100vw - 32px));
+  max-width:100%;
+  aspect-ratio:16 / 10;
+  max-height:calc(100dvh - 150px);
+  border:0;
+  background:#000;
+}
+#detail-view .detail-gallery-actions{max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end;}

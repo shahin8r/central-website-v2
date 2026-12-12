@@ -118,6 +118,18 @@ export function PropertyDetail({ p }: { p: Property }) {
                   <span>Visa alla bilder</span>
                 </button>
               )}
+              {p.videos.length > 0 && (
+                <button
+                  className="detail-gallery-action detail-gallery-action--photos"
+                  onClick={() => setGallery({ floor: false, index: photos.length })}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m10 8 6 4-6 4Z" />
+                  </svg>
+                  <span>Visa video</span>
+                </button>
+              )}
               {plans.length > 0 && (
                 <button
                   className="detail-gallery-action detail-gallery-action--floorplan"
@@ -405,6 +417,7 @@ export function PropertyDetail({ p }: { p: Property }) {
       {gallery && (
         <Gallery
           images={selected}
+          videos={gallery.floor ? [] : p.videos}
           index={gallery.index}
           floor={gallery.floor}
           onClose={closeGallery}
@@ -616,23 +629,40 @@ function Copy({ text }: { text: string }) {
     </>
   );
 }
+function videoPlayerUrl(src: string) {
+  const url = new URL(src);
+  for (const option of [
+    "title", "byline", "portrait", "badge", "vimeo_logo",
+    "airplay", "chromecast", "pip", "speed", "quality_selector",
+  ]) {
+    url.searchParams.set(option, "0");
+  }
+  url.searchParams.set("controls", "1");
+  url.searchParams.set("playsinline", "1");
+  return url.href;
+}
+
 function Gallery({
   images,
+  videos,
   index: initial,
   floor,
   onClose,
 }: {
   images: Property["photos"];
+  videos: Property["videos"];
   index: number;
   floor: boolean;
   onClose: () => void;
 }) {
   const [index, setIndex] = useState(initial);
   const touch = useRef<number | null>(null);
+  const count = images.length + videos.length;
+  const video = index >= images.length ? videos[index - images.length] : null;
   const move = useCallback(
     (step: number) =>
-      setIndex((i) => (i + step + images.length) % images.length),
-    [images.length],
+      setIndex((i) => (i + step + count) % count),
+    [count],
   );
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -663,11 +693,24 @@ function Gallery({
           }
         }}
       >
-        <img
-          className={floor ? undefined : "detail-lightbox-image"}
-          src={imageUrl(images[index].id, 2560)}
-          alt={images[index].alt}
-        />
+        {video ? (
+          <iframe
+            key={video.src}
+            className="detail-lightbox-video"
+            src={videoPlayerUrl(video.src)}
+            title={video.title}
+            tabIndex={0}
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <img
+            className={floor ? undefined : "detail-lightbox-image"}
+            src={imageUrl(images[index].id, 2560)}
+            alt={images[index].alt}
+          />
+        )}
       </div>
       <div
         hidden={floor && images.length < 2}
@@ -678,7 +721,7 @@ function Gallery({
         }
       >
         <button
-          hidden={images.length < 2}
+          hidden={count < 2}
           className={
             floor ? undefined : "detail-lightbox-nav detail-lightbox-prev"
           }
@@ -687,9 +730,9 @@ function Gallery({
         >
           ‹
         </button>
-        {!floor && <span>Bild {index + 1} av {images.length}</span>}
+        {!floor && <span>{video ? "Video" : "Bild"} {index + 1} av {count}</span>}
         <button
-          hidden={images.length < 2}
+          hidden={count < 2}
           className={
             floor ? undefined : "detail-lightbox-nav detail-lightbox-next"
           }

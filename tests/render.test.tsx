@@ -287,3 +287,14 @@ test("booking form uses the reference reminder choices and automatically selects
   const unavailable = renderToStaticMarkup(<EnquiryForm kind="viewing" estateId="E1" viewing={{ ...viewing, slots: [] }} />);
   assert.match(unavailable, /disabled="" type="submit"/);
 });
+
+test("property video action follows the photo action and is absent without video", () => {
+  const p = property({
+    advertiseOn: { homepage: true, links: [{ category: "Media", links: ['https://vimeo.com/1244646144'] }] },
+    images: [{ imageId: 'PHOTO', showImageOnInternet: true }],
+  });
+  const html = renderToStaticMarkup(<PropertyDetail p={p} />);
+  assert.ok(html.indexOf('Visa alla bilder') < html.indexOf('Visa video'));
+  assert.doesNotMatch(html, /<iframe/);
+  assert.doesNotMatch(renderToStaticMarkup(<PropertyDetail p={property()} />), /Visa video/);
+});
