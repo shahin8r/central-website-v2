@@ -29,6 +29,7 @@ export function PropertyDetail({ p }: { p: Property }) {
   const photos = p.photos.filter((i) => !/plan/i.test(i.category)),
     plans = p.photos.filter((i) => /plan/i.test(i.category));
   const selected = gallery?.floor ? plans : photos;
+  const mapUrl = p.mapQuery ? propertyMapUrl(p.mapQuery) : null;
   return (
     <main id="detail-view">
       <section className="detail-mast">
@@ -216,14 +217,14 @@ export function PropertyDetail({ p }: { p: Property }) {
               </div>
             )}
             <PropertyFacts p={p} />
-            {p.mapQuery && (
+            {mapUrl && (
               <section className="detail-map" aria-label="Bostadens läge">
                 <iframe
                   title={`Karta över ${p.mapQuery}`}
-                  src={propertyMapUrl(p.mapQuery)}
+                  src={mapUrl}
                   loading="lazy"
                   allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
+                  referrerPolicy="strict-origin-when-cross-origin"
                 />
               </section>
             )}

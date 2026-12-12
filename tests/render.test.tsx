@@ -299,7 +299,13 @@ test("property video action follows the photo action and is absent without video
   assert.doesNotMatch(renderToStaticMarkup(<PropertyDetail p={property()} />), /Visa video/);
 });
 
-test("property map follows the facts and hides unpublished addresses", () => {
+test("property map follows the facts and hides unpublished addresses", (t) => {
+  const previous = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY = "test-map-key";
+  t.after(() => {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+    else process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY = previous;
+  });
   const html = renderToStaticMarkup(<PropertyDetail p={property()} />);
   assert.ok(html.indexOf('Fakta om bostaden') < html.indexOf('class="detail-map"'));
   assert.match(html, /google\.com\/maps\/embed\/v1\/place\?/);
@@ -309,4 +315,6 @@ test("property map follows the facts and hides unpublished addresses", () => {
   assert.doesNotMatch(renderToStaticMarkup(<PropertyDetail p={hidden} />), /maps\/embed/);
   const missing = property({ baseInformation: { objectAddress: { city: 'Varberg' } } });
   assert.equal(missing.mapQuery, null);
+  delete process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  assert.doesNotMatch(renderToStaticMarkup(<PropertyDetail p={property()} />), /maps\/embed/);
 });
