@@ -295,6 +295,18 @@ test("property video action follows the photo action and is absent without video
   });
   const html = renderToStaticMarkup(<PropertyDetail p={p} />);
   assert.ok(html.indexOf('Visa alla bilder') < html.indexOf('Visa video'));
-  assert.doesNotMatch(html, /<iframe/);
+  assert.doesNotMatch(html, /<iframe[^>]+player\.vimeo\.com/);
   assert.doesNotMatch(renderToStaticMarkup(<PropertyDetail p={property()} />), /Visa video/);
+});
+
+test("property map follows the facts and hides unpublished addresses", () => {
+  const html = renderToStaticMarkup(<PropertyDetail p={property()} />);
+  assert.ok(html.indexOf('Fakta om bostaden') < html.indexOf('class="detail-map"'));
+  assert.match(html, /google\.com\/maps\/embed\/v1\/place\?/);
+  assert.match(html, /q=Testgatan\+1%2C\+Varberg/);
+  const hidden = property({ advertiseOn: { homepage: true, hideAddress: true } });
+  assert.equal(hidden.mapQuery, null);
+  assert.doesNotMatch(renderToStaticMarkup(<PropertyDetail p={hidden} />), /maps\/embed/);
+  const missing = property({ baseInformation: { objectAddress: { city: 'Varberg' } } });
+  assert.equal(missing.mapQuery, null);
 });

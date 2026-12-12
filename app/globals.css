@@ -1305,3 +1305,11 @@ html.motion-enabled #catalog-view .catalog-sold-selection .sold-homes__divider,
   background:#000;
 }
 #detail-view .detail-gallery-actions{max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:flex-end;}
+
+/* Location follows the property facts in the main content column. */
+#detail-view .detail-map{margin-top:32px;}
+#detail-view .detail-map iframe{display:block;width:100%;height:550px;border:1px solid #d2dde3;border-radius:3px;}
+@media(max-width:620px){
+  #detail-view .detail-map{margin-top:26px;}
+  #detail-view .detail-map iframe{height:340px;}
+}

@@ -331,6 +331,9 @@ export function mapEstate(
     address,
     district,
     city,
+    mapQuery: !hideAddress && text(valueAt(addressData, "streetAddress"))
+      ? [text(valueAt(addressData, "streetAddress")), city].filter(Boolean).join(", ")
+      : null,
     municipalityCode: ref.municipalityCode || "",
     status,
     sold,

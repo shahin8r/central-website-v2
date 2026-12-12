@@ -12,6 +12,7 @@ import { factSectionOrder } from "@/lib/vitec/fields";
 import type { Property, PublicViewing } from "@/lib/vitec/mappers";
 import { money, imageUrl } from "@/lib/vitec/mappers";
 import { phoneNumber, viewingDate } from "@/lib/presentation";
+import { propertyMapUrl } from "@/lib/maps";
 import { FactTooltip } from "./fact-tooltip";
 import { Modal } from "./modal";
 import { EnquiryForm } from "./forms";
@@ -215,6 +216,17 @@ export function PropertyDetail({ p }: { p: Property }) {
               </div>
             )}
             <PropertyFacts p={p} />
+            {p.mapQuery && (
+              <section className="detail-map" aria-label="Bostadens läge">
+                <iframe
+                  title={`Karta över ${p.mapQuery}`}
+                  src={propertyMapUrl(p.mapQuery)}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </section>
+            )}
           </div>
           <div className="detail-side-column">
             {p.biddingActive && (
