@@ -12,13 +12,20 @@ export function SiteBehaviour() {
   const close = useCallback(() => setModal(null), []);
   useEffect(() => setupReferenceMotion(), [pathname]);
   useEffect(() => {
+    let dismissed = false;
     try {
-      setCookies(
-        localStorage.getItem("centralfast-cookie-notice-dismissed") !== "1",
-      );
-    } catch {
-      setCookies(true);
-    }
+      dismissed =
+        localStorage.getItem("centralfast-cookie-notice-dismissed") === "1";
+    } catch {}
+    if (dismissed) return;
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => setCookies(true));
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
   }, []);
   useEffect(() => {
     const classes = [
@@ -64,10 +71,16 @@ export function SiteBehaviour() {
         const last =
           actionButtons[actionButtons.length - 1]?.getBoundingClientRect() ??
           rect;
+        const heroRect = hero.getBoundingClientRect();
         const visible =
           innerWidth > 820 &&
-          hero.getBoundingClientRect().bottom > 0 &&
-          rect.bottom + 16 < innerHeight;
+          actionButtons.length >= 2 &&
+          heroRect.bottom > 0 &&
+          heroRect.top < innerHeight &&
+          first.width > 0 &&
+          last.width > 0 &&
+          first.bottom + 16 < innerHeight &&
+          last.right - first.left > 0;
         notice.classList.toggle("central-cookie-notice--hero-aligned", visible);
         if (visible) {
           notice.style.setProperty(
@@ -83,11 +96,11 @@ export function SiteBehaviour() {
             `${last.right - first.left + 2}px`,
           );
         }
-        if (innerWidth > 620) {
+        if (innerWidth > 620 || rect.width <= 0 || rect.height <= 0) {
           notice.style.removeProperty("--central-cookie-mobile-width");
           notice.style.removeProperty("--central-cookie-mobile-center");
         }
-        if (innerWidth <= 620) {
+        if (innerWidth <= 620 && rect.width > 0 && rect.height > 0) {
           notice.style.setProperty(
             "--central-cookie-mobile-width",
             `${rect.width}px`,
@@ -273,33 +286,34 @@ export function SiteBehaviour() {
         </Modal>
       )}
       <QuickWidget onSelect={setModal} />
-      {cookies && (
-        <section
-          id="central-cookie-notice"
-          className="central-cookie-notice is-visible"
-          aria-label="Information om cookies"
+      <section
+        id="central-cookie-notice"
+        className={`central-cookie-notice${cookies ? " is-visible" : ""}`}
+        aria-label="Information om cookies"
+        aria-hidden={!cookies}
+      >
+        <p className="central-cookie-notice__message">
+          Vi använder cookies för att anpassa och förbättra
+          användarupplevelsen på vår hemsida.{" "}
+          <a href="/cookies">Mer info.</a>
+        </p>
+        <button
+          id="central-cookie-notice-ok"
+          type="button"
+          className="central-cookie-notice__ok"
+          onClick={() => {
+            try {
+              localStorage.setItem(
+                "centralfast-cookie-notice-dismissed",
+                "1",
+              );
+            } catch {}
+            setCookies(false);
+          }}
         >
-          <p>
-            Vi använder cookies för att anpassa och förbättra
-            användarupplevelsen på vår hemsida.{" "}
-            <a href="/cookies">Mer om cookies</a>
-          </p>
-          <button
-            id="central-cookie-notice-ok"
-            onClick={() => {
-              try {
-                localStorage.setItem(
-                  "centralfast-cookie-notice-dismissed",
-                  "1",
-                );
-              } catch {}
-              setCookies(false);
-            }}
-          >
-            Jag förstår
-          </button>
-        </section>
-      )}
+          OK
+        </button>
+      </section>
     </>
   );
 }
