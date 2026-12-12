@@ -599,6 +599,16 @@ html.motion-enabled #catalog-view .catalog-sold-selection .sold-homes__divider,
 @media (min-width:821px) and (max-width:1100px){#career-view .career-signal-num{font-size:28px!important;}}
 
 
+/* Keep each viewing date together; wrap the booking control when space is tight. */
+#detail-view .detail-contact{container-type:inline-size;}
+#detail-view .detail-viewing-option{flex-wrap:wrap;}
+#detail-view .detail-viewing-option > div{flex:1 0 auto;}
+#detail-view .detail-viewing-option strong{
+  white-space:nowrap;
+  font-size:clamp(11px,4cqi,14px);
+}
+#detail-view .detail-viewing-option .detail-viewing-clock{display:inline;}
+
 /* Only an object without a published viewing shows the alternative message. */
 #detail-viewing-options > .detail-viewing-option[hidden],
 #detail-no-viewings[hidden],
