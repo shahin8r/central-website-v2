@@ -617,8 +617,8 @@ html.motion-enabled #catalog-view .catalog-sold-selection .sold-homes__divider,
     margin-top:4px;
     white-space:nowrap;
     font-size:13px;
-    font-weight:500;
-    color:#617787;
+    font-weight:inherit;
+    color:inherit;
   }
   #detail-view .detail-viewing-book{min-width:76px;min-height:44px;padding:10px 12px;}
 }
