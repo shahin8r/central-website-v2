@@ -273,7 +273,7 @@ export function EnquiryForm({
               required
             />
           )}
-          {(["valuation", "sell"].includes(kind)
+          {(kind === "sell"
             ? ["email", "phone"]
             : ["phone", "email"]
           ).map((name) => (
@@ -349,6 +349,13 @@ export function EnquiryForm({
             information om behandling av personuppgifter
           </Link>
           . Vi använder uppgifterna för att hantera din {kind === "viewing" ? "bokning" : "förfrågan"}.
+          <span className="recaptcha-disclosure">
+            Den här webbplatsen skyddas av reCAPTCHA och Googles{" "}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">integritetspolicy</a>
+            {" och "}
+            <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">användarvillkor</a>
+            {" gäller."}
+          </span>
         </p>
         {error && (
           <p role="alert" className="form-error">
