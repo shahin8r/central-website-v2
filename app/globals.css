@@ -608,6 +608,25 @@ html.motion-enabled #catalog-view .catalog-sold-selection .sold-homes__divider,
   font-size:clamp(11px,4cqi,14px);
 }
 #detail-view .detail-viewing-option .detail-viewing-clock{display:inline;}
+@media(max-width:620px){
+  #detail-view .detail-viewing-option{flex-wrap:nowrap;gap:12px;padding:17px 0;}
+  #detail-view .detail-viewing-option > div{flex:1 1 auto;min-width:0;}
+  #detail-view .detail-viewing-option strong{font-size:14px;line-height:1.45;white-space:normal;}
+  #detail-view .detail-viewing-option .detail-viewing-clock{
+    display:block;
+    margin-top:4px;
+    white-space:nowrap;
+    font-size:13px;
+    font-weight:500;
+    color:#617787;
+  }
+  #detail-view .detail-viewing-book{min-width:76px;min-height:44px;padding:10px 12px;}
+}
+@media(max-width:360px){
+  #detail-view .detail-contact{padding-inline:20px;}
+  #detail-view .detail-viewing-option{gap:10px;}
+  #detail-view .detail-viewing-book{min-width:64px;padding-inline:10px;}
+}
 
 /* Only an object without a published viewing shows the alternative message. */
 #detail-viewing-options > .detail-viewing-option[hidden],
