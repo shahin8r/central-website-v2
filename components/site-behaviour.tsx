@@ -45,8 +45,7 @@ export function SiteBehaviour() {
             ? classes[2]
             : pathname === "/bostadsguiden"
               ? classes[3]
-              : pathname.startsWith("/kontakt") ||
-                  pathname.startsWith("/maklare")
+              : pathname.startsWith("/kontakt")
                 ? classes[4]
                 : pathname === "/cookies" || pathname === "/integritetspolicy"
                   ? classes[5]

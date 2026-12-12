@@ -15,7 +15,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/bostadsguiden",
       "/cookies",
       "/integritetspolicy",
-      "/maklare/arber-ismajli",
     ].map((path) => ({ url: base + path })),
     ...(await getProperties()).map((p) => ({
       url: `${base}/bostader/${encodeURIComponent(p.id)}`,

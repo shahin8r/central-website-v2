@@ -165,7 +165,7 @@ export function EnquiryForm({
             <path d="m23 36 9 9 18-19" />
           </svg>
         </div>
-        <h2 tabIndex={-1}>
+        <h2 id={inline ? "contact-form-title" : undefined} tabIndex={-1}>
           {kind === "viewing"
             ? "Tack för din bokning!"
             : "Tack för din förfrågan!"}
@@ -200,7 +200,11 @@ export function EnquiryForm({
       }}
       className={person ? "booking-form-stage" : undefined}
     >
-      {!inline && <h2>{titles[kind]}</h2>}
+      {inline ? (
+        <h3 id="contact-form-title">Skriv till oss.</h3>
+      ) : (
+        <h2>{titles[kind]}</h2>
+      )}
       {person && (
         <div className="booking-selected">
           <b>{address}</b>

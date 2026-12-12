@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import { EnquiryForm } from "../forms";
 export default function Contact() {
   return (
@@ -93,9 +92,7 @@ export default function Contact() {
                 />
               </div>
               <div className={"contact-person-body"}>
-                <h3>
-                  <Link href="/maklare/arber-ismajli">Arber Ismajli</Link>
-                </h3>
+                <h3>Arber Ismajli</h3>
                 <p className={"contact-person-role"}>{"Fastighetsmäklare"}</p>
                 <a className={"contact-person-link"} href={"tel:+46700739005"}>
                   {"070-073 90 05"}
@@ -192,7 +189,6 @@ export default function Contact() {
             </button>
           </div>
           <div className={"contact-form-card"}>
-            <h3 id={"contact-form-title"}>{"Skriv till oss."}</h3>
             {<EnquiryForm kind="contact" inline />}
           </div>
         </div>
