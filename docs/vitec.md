@@ -60,7 +60,8 @@ If the separate Viewing endpoint returns 401 or 403, listing rendering uses the 
 The on-site form uses the v604 layout and real Viewing/time-slot IDs. A single
 slot is selected automatically; multiple slots remain selectable. Reminders are
 sent as minutes (0, 30, 60, 120, 180, 240), with 30 selected initially. Vitec
-receives `smsReminder`, `mailConfirmation`, and `smsConfirmation`. The success
+receives `smsReminder` based on the selected reminder, `mailConfirmation: true`,
+and `smsConfirmation: false` to suppress the immediate SMS confirmation. The success
 screen appears only after the server accepts the booking and shows the selected
 slot and property. Availability is rechecked on submission without changing ISR.
 

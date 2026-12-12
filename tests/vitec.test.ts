@@ -807,7 +807,7 @@ test("booking accepts reference reminder intervals and preserves Vitec contact a
       const body = JSON.parse(init!.body as string);
       assert.equal(body.reminderTime, reminderTime);
       assert.equal(body.smsReminder, reminderTime > 0);
-      assert.equal(body.smsConfirmation, true);
+      assert.equal(body.smsConfirmation, false);
       assert.equal(body.mailConfirmation, true);
       assert.equal(body.updatePerson.cellPhone, contact.phone);
       assert.equal(body.updatePerson.email.emailAddress, contact.email);

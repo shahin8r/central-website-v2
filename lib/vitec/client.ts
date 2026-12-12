@@ -149,7 +149,7 @@ export class VitecClient {
           reminderTime,
           smsReminder: reminderTime > 0,
           mailConfirmation: true,
-          smsConfirmation: true,
+          smsConfirmation: false,
           returnBookingId: false,
           options: {
             enableBookingLimitValidation: true,
