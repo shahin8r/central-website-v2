@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PropertyCardData } from "@/lib/vitec/mappers";
 import { money, imageUrl } from "@/lib/vitec/mappers";
+import { viewingDate } from "@/lib/presentation";
 import { Carousel } from "./carousel";
 export function PropertyImage({
   property,
@@ -119,14 +120,8 @@ export function PropertyCard({
   );
 }
 export function dateTime(value: string) {
-  return new Intl.DateTimeFormat("sv-SE", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Stockholm",
-  }).format(new Date(value));
+  const formatted = viewingDate(value);
+  return formatted.charAt(0).toLowerCase() + formatted.slice(1);
 }
 export function Featured({ properties }: { properties: PropertyCardData[] }) {
   return (

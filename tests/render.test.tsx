@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EnquiryForm } from "../components/forms";
 import { PropertyDetail } from "../components/property-detail";
-import { Sold, PropertyCard } from "../components/property-cards";
+import { viewingDate } from "../lib/presentation";
+import { Sold, PropertyCard, dateTime } from "../components/property-cards";
 import { estateSchema, type EstateReference } from "../lib/vitec/schemas";
 import { mapEstate, toCard } from "../lib/vitec/mappers";
 const ref: EstateReference = {
@@ -317,4 +318,28 @@ test("property map follows the facts and hides unpublished addresses", (t) => {
   assert.equal(missing.mapQuery, null);
   delete process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   assert.doesNotMatch(renderToStaticMarkup(<PropertyDetail p={property()} />), /maps\/embed/);
+});
+
+
+test("viewing badges and detail times agree regardless of server timezone", () => {
+  const previous = process.env.TZ;
+  try {
+    for (const zone of ["UTC", "Europe/Stockholm", "America/New_York"]) {
+      process.env.TZ = zone;
+      for (const [timestamp, expected] of [
+        ["2026-12-16T17:30:00", "Onsdag 16 december kl. 17:30"],
+        ["2026-12-20T13:00:00", "Söndag 20 december kl. 13:00"],
+        ["2026-07-16T17:30:00", "Torsdag 16 juli kl. 17:30"],
+        ["2026-12-16T16:30:00Z", "Onsdag 16 december kl. 17:30"],
+        ["2026-07-16T15:30:00Z", "Torsdag 16 juli kl. 17:30"],
+        ["2026-12-16T17:30:00+01:00", "Onsdag 16 december kl. 17:30"],
+      ]) {
+        assert.equal(viewingDate(timestamp), expected, zone);
+        assert.equal(dateTime(timestamp), expected.charAt(0).toLowerCase() + expected.slice(1), zone);
+      }
+    }
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
 });
